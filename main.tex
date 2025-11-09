@@ -1,0 +1,1143 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{lmodern}
+\usepackage{parskip}
+\usepackage{geometry}
+\usepackage{newunicodechar}
+\usepackage{newunicodechar}
+\usepackage{float}
+\usepackage{setspace}  
+\newunicodechar{ }{\,}
+\geometry{a4paper, margin=2.5cm}
+
+\title{Mémoire - Rapport d'apprentissage
+\\ Utilisation de la géographie en Data Science :
+\\ Application à l’urbanisme et à l’économie territoriale en chambre Consulaire}
+\author{Nastasia Cellier}
+\date{Juin 2025}
+
+\begin{document}
+\large   
+\onehalfspacing    
+
+\maketitle
+
+% Insertion de l'image 1
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{653-marseille-marseille-le-palais-bourse.jpg}
+\end{figure}
+
+\vfill % pousse le texte suivant en bas de la page
+\begin{center}
+    \textit{Aix Marseille School of Economics, Master Économétrie Statistiques, M2 Économétrie Data Science}
+\end{center}
+
+\newpage % Nouvelle page pour la table des matières
+\tableofcontents
+
+\newpage 
+\section*{Remerciements}
+
+Je tiens tout d'abord à remercier mon tuteur d'alternance Rémi Aymard, qui m'a encadrée et formée, avec beaucoup de patience et tout autant d'exigence, depuis près d'un an et demi au sein de la chambre de Commerce, qui a été au delà des enseignements scolaires afin de m'inculquer des bases solides en géomatique, mais aussi une rigueur et une curiosité essentielles pour avancer.
+Qu’il soit aussi remercié pour sa gentillesse, sa disponibilité permanente et pour les nombreux encouragements qu’il m’a prodigué.
+
+Merci de m'avoir appris l'art de jouer aux cartes.
+
+Je souhaite aussi adresser mes sincères remerciements à Christophe Lowezanin, qui a tenu un véritable rôle de co-tuteur, même sans l'intitulé officiel. Ancien étudiant de l’AMSE, il a su m’orienter avec justesse grâce à sa connaissance du parcours, faisant preuve d’une grande patience et d’une disponibilité précieuse. Comme des briques de Lego qui s’emboîtent, ses conseils se sont ajoutés les uns aux autres pour m’aider à bâtir des bases solides et donner plus de clarté à mes idées.
+
+Merci à eux deux, je suis profondément reconnaissante pour la confiance qu’ils m’ont accordée, la créativité qu’ils ont suscitée et la bonne humeur qui a marqué chacun de nos échanges.
+
+Ma gratitude s’adresse aussi à Mmes Adeline Padilla et Anne-Laure Rossi Poggi, cheffes du service DADT, pour leur management attentif et leur volonté sincère de m’intégrer comme un membre à part entière de l’équipe. Grâce à elles, et grâce à la cohésion et la confiance de l’ensemble du service, je ne me suis jamais sentie simple alternante, mais véritable collaboratrice, investie de responsabilités qui m’ont permis de m’épanouir.
+
+Merci à Sebastien Bervoets, mon tuteur académique, pour sa disponobilité, ses échanges constructifs, son déplacement à la Chambre de Commerce. Merci également à Badih Ghattas et Pierre Michel, professeurs principaux du master EDS, pour leur accompagnement et leur suivi. Merci à l'équipe pédagogique pour la qualité des cours enseignés en magistère et en master.
+
+Enfin, un merci tout particulier à toutes les personnes qui ont accepté de relire ce mémoire et d’apporter leurs précieux retours.
+Aucun chemin ne s’écrit seul, et chaque pas porte en lui la trace de ceux qui ont marché à nos côtés.
+
+\newpage 
+Cartes sur la table,
+
+un geste simple éclaire
+
+les plus beaux chemins.
+
+\vspace{1em}
+Brique après brique,
+
+un souffle d’ailes invisibles
+
+porte mes idées haut.
+
+\vspace{1em}
+Jetée à l’eau,
+
+vos voix furent des rivages,
+
+j’ai appris à nager.
+
+\vspace{1em}
+Soleil bienveillant,
+
+je n’étais plus alternante,
+
+mais une des leurs.
+
+\newpage
+\section{Introduction}
+
+Ces dernières années, les établissements publics comme privés ont progressivement pris conscience de l’importance stratégique de la donnée. Les métiers de la data, de l’ingénierie à l’analyse, se sont développés dans de nombreux secteurs, portés par la généralisation des outils numériques, l’ouverture croissante des bases de données et la volonté d’appuyer les décisions sur des éléments quantifiables.
+
+Parmi les types de données mobilisables, les données géographiques occupent une place à part. Elles permettent non seulement de localiser les phénomènes, mais aussi de mieux comprendre leur répartition, leurs interactions et les logiques spatiales sous-jacentes. Pourtant, leur traitement implique des méthodes spécifiques, tant au niveau du stockage (bases géographiques, projections, schémas) que de la visualisation (représentation cartographique, outils SIG) ou de l’analyse (modèles spatiaux, indicateurs localisés).
+
+C’est dans ce contexte qu’intervient la géomatique, discipline hybride à la croisée de la géographie et de l’informatique. Si elle reste moins médiatisée que d'autres branches de la data science, elle constitue pourtant un levier essentiel pour l’analyse territoriale, notamment dans des domaines de l’urbanisme, l’aménagement du territoire ou de l’économie locale. Elle est particulièrement présente dans les services publics, les collectivités, mais aussi dans les chambres consulaires, qui se trouvent à l’interface entre acteurs économiques et dynamiques territoriales.
+
+Dans ce mémoire, je m’intéresse à l’usage de la géomatique en data science dans le cadre d’une chambre de commerce et d’industrie, à travers plusieurs projets menés au sein de la CCIAMP. L’objectif est de montrer que la donnée spatiale, bien traitée et bien exploitée, permet de renforcer la lecture des enjeux urbains et économiques, d’éclairer les décisions, et parfois même d’anticiper les évolutions futures.
+
+La problématique centrale à laquelle ce travail souhaite répondre est la suivante :
+
+\textbf{En quoi la géographie, intégrée aux outils de la data science, permet-elle de mieux représenter, analyser et accompagner les dynamiques économiques territoriales dans le contexte des chambres de commerce et d’industrie ?}
+
+Pour y répondre, une série de projets, allant de la structuration des bases de données à la modélisation prédictive en passant par la cartographie seront présentés et analysés, dans le cadre de mon alternance réalisée à la CCIAMP.
+
+\section{Contexte}
+\subsection{Présentation de la Chambre de commerce et d'Industrie de Aix Marseille Provence (CCIAMP) }
+\large
+La Chambre de Commerce et d’Industrie Aix-Marseille-Provence (CCIAMP) s’inscrit dans le réseau national des CCI, établissements publics à caractère consulaire qui agissent en faveur des entreprises privées – commerciales, industrielles ou de services – tout en contribuant activement au développement économique des territoires. Bien qu’autonomes, ces structures sont placées sous la tutelle de l’État. Chaque année, le réseau des CCI accompagne environ 450 000 entreprises dans leurs projets, forme 400 000 personnes et facilite l’ouverture à l’international de 35 000 entreprises.
+
+Les CCI sont structurées en un réseau hiérarchisé et coordonné. À sa tête se trouve l’organisme national de coordination CCI France. Ce réseau se compose de 122 établissements publics à différents niveaux : 81 chambres territoriales (CCIT), 10 chambres locales, 6 chambres départementales en Île-de-France, 6 chambres dans les collectivités d’outre-mer et en Nouvelle-Calédonie, ainsi que 18 chambres régionales (CCIR), dont 5 dans les départements d’outre-mer. À l’international, le réseau compte également 126 Chambres de commerce et d’industrie françaises réparties dans 95 pays, qui accompagnent les entreprises dans leur développement à l’étranger.
+
+Fondée en 1599, la CCI de Marseille est la plus ancienne chambre consulaire au monde. Sa création répondait à un besoin de protection des navires marchands contre les pirates méditerranéens, sous la forme d’un « bureau du commerce » constitué de notables locaux désignés par le Conseil de la ville. Aujourd’hui, elle est administrée par une assemblée de 90 élus chefs d’entreprise, renouvelée tous les cinq ans, sous la présidence actuelle de Jean-Luc Chauvin. Ces élus fixent les grandes orientations, tandis que les services sont gérés par des équipes de direction non élues.
+
+La CCIAMP avec ses 90 élus, fait partie des 7 CCI territoriales de la CCI régionale Provence-Alpes Côte d’Azur. Les autres CCI étant :
+\begin{itemize}
+  \item CCI des Alpes-de-Haute-Provence (Digne-les-Bains, 04)
+  \item CCI des Hautes-Alpes (Gap, 05)
+  \item CCI Nice Côte d’Azur (Nice, 06)
+  \item CCI du Pays d’Arles (Arles, 13)
+  \item CCI du Var (Toulon, 83)
+  \item CCI de Vaucluse (Avignon, 84)
+\end{itemize}
+\vspace{1em} % <- saut de ligne vertical
+La CCIAMP détient également des établissements stratégiques comme 25\% du capital de l'aéroport Marseille Provence, le World Trade Center, KEDGE Business School, l’ISBA-TP et L’École Pratique, qu’elle a fondée en 1934. Elle-même éclatée en plusieurs agences, la principale est le Palais de la Bourse à Marseille. Les autres, plus petites, sont à Aix-en-Provence, Aubagne, Istres, Martigues et Salon-de-Provence. Chaque région possède une CCI régionale, et il existe également des chambres de commerce hors du territoire français, afin de réunir les décideurs des deux pays, aider à l’implantation des entreprises à l’étranger.
+
+La CCIAMP s’intègre dans un écosystème territorial dense, aux côtés d’acteurs comme l’UPE 13 (représentant du MEDEF), la Métropole Aix-Marseille-Provence, la Région Sud, la Ville de Marseille, ou encore les agences d’urbanisme d'Aix en Provence et Marseille : l’AUPA et l’AGAM, avec lesquelles elle collabore pour porter des projets structurants en matière de développement économique, d’urbanisme et d’aménagement du territoire.
+
+Au-delà de ses activités d'appui direct aux entreprises et aux collectivités, la CCIAMP joue également un rôle de représentation à travers un grand nombre de mandats exercés dans des organismes partenaires. En 2023, la Chambre gérait ainsi \textbf{232 mandats} répartis dans \textbf{131 organismes} différents. 
+
+Ces mandats couvrent une large variété de thématiques, reflétant l’implication transversale de la CCIAMP dans les politiques publiques et les dynamiques territoriales. Parmi les domaines d'intervention, on retrouve notamment :
+\begin{itemize}
+\item le développement économique et l’entrepreneuriat,
+\item l’éducation et la formation,
+\item l’innovation et les technologies,
+\item l’urbanisme et l’aménagement du territoire,
+\item l’environnement et le développement durable,
+\item la participation à la gestion immobilière et foncière.
+
+\end{itemize}
+
+Cette diversité témoigne de la volonté de la CCIAMP d’agir en interface entre le monde économique et les politiques publiques locales, en apportant son expertise sur des sujets stratégiques pour le territoire.
+
+La gestion de ces mandats est transversale et mobilise l’ensemble des directions de la CCIAMP, avec des niveaux d’implication variables selon la nature des organismes concernés. Par exemple, la direction \textit{Appui au Développement des Territoires} gère 10 mandats classés comme \textbf{stratégiques}, tandis que la direction \textit{Gouvernance} est particulièrement active dans la veille et le réseau, avec 20 mandats classés dans cette catégorie. Cette organisation illustre la coordination interne nécessaire pour suivre efficacement l’ensemble des représentations institutionnelles, et renforcer l’influence de la CCIAMP dans les processus décisionnels locaux.
+
+\subsection{L'alternance à la CCIAMP}
+J’ai effectué mon alternance au Palais de la Bourse, au sein du service DADT (Direction Appui au Développement des Territoires), composé de 16 personnes. Ce service est divisé en deux équipes, ESD (6 personnes) et EAT (10 personnes). J’ai rejoint cette dernière. L'objectif de ce service est de rédiger des études économiques, suivre des communes sur le long terme, rendre des avis d'urbanisme. Mon contrat fait suite à trois mois et demi de stage préliminaire, dans le même service. 
+
+Bien que les Chambres de Commerce et d’Industrie aient pour mission première d’accompagner les entreprises privées, le service Études et Aménagement du Territoire (EAT) de la CCIAMP intervient principalement auprès d’acteurs publics. Ses clients sont majoritairement des collectivités territoriales, telles que les municipalités, la Métropole ou encore la Région Sud. Le service réalise également des études territoriales, économiques ou d’aménagement à destination de ces institutions.
+
+Un exemple récent illustre bien ce positionnement. En mars dernier, suite à l’annonce de la fermeture des deux magasins Galeries Lafayette à Marseille, le président de la Région Sud, Renaud Muselier, s’est exprimé publiquement sur les conséquences de ce retrait, alertant sur le risque de dévitalisation du centre-ville et évoquant la possible fermeture de la Fnac. Dans ce contexte, il a proposé plusieurs mesures de soutien à la redynamisation du centre-ville. Parmi celles-ci figurait la commande d’une étude d’impact rapide confiée à la CCIAMP ainsi que la ville de Marseille. Cette étude vise à évaluer les effets économiques de ces fermetures et à formuler des recommandations concrètes, en vue d’un plan d’actions opérationnel dès 2025.
+
+Au sein du service, une équipe de trois profils spécialisés en data vient compléter le travail des chargés d’études. Notre rôle consiste à collecter, structurer et exploiter la donnée, afin d’en extraire les éléments les plus pertinents pour l’analyse territoriale. Nous intervenons dans la création de visualisations (graphiques, cartes, tableaux de bord), dans la conception d’outils personnalisés, mais aussi dans la rédaction de rapports et d'études. Ces travaux peuvent répondre à des commandes externes (projets menés pour des partenaires publics) comme à des besoins internes de la CCIAMP.
+
+À titre d’exemple, lors de mon stage réalisé à l’été précédant mon alternance, j’ai développé un outil permettant, à partir d’une commune de la Métropole, d’identifier automatiquement les autres communes présentant un profil sociodémographique et économique comparable. Ce type d’outil, basé sur des traitements de données et des analyses statistiques, est conçu pour faciliter le travail des chargés d’étude en amont de leurs diagnostics territoriaux.
+
+\subsection{La donnée à la CCIAMP}
+
+Au sein de la CCIAMP, il n’existe pas de service spécifiquement dédié à la donnée. La structuration actuelle repose sur une répartition partielle des compétences entre plusieurs services. Une personne est ainsi responsable du CRM (gestion du fichier relation client) dans un service distinct. Au sein du service DADT, deux profils assurent une fonction liée à la donnée : un consultant économiste data scientist consacrant environ 40\,\% de son temps aux traitements data, et mon tuteur, géomaticien, qui endosse de fait un rôle de data engineer, en assurant la structuration, l’intégration et la maintenance de la base de données géographiques.
+
+Les traitements s'appuient sur un serveur interne, nommé \texttt{BECK}, hébergé techniquement par la CCI régionale. L'administration courante, l'organisation des répertoires et l’intégration des données sont toutefois gérées localement, en autonomie par notre équipe.
+
+Les principales sources mobilisées couvrent un large éventail de données publiques et internes :
+\begin{itemize}
+    \item \textbf{Données géographiques publiques :} OpenStreetMap, IGN, données INSEE (recensement de la population, référentiels territoriaux, fichier SIRENE des entreprises), bases gouvernementales ouvertes (via \texttt{data.gouv.fr}) ;
+    \item \textbf{Données locales :} données issues de la métropole Aix-Marseille-Provence, notamment sur les mobilités (transports, flux, aménagements) ;
+    \item \textbf{Données socio-économiques :} données de l’URSSAF (ACOSS) ;
+    \item \textbf{Données CCIAMP :} recensements de terrain réalisés par la CCIAMP, la base MAGE (développée en interne et alimentée à partir de plusieurs sources), et le fichier consulaire (Fichier spécifique de données de la CCI).
+\end{itemize}
+
+La base MAGE (Modèle d’Analyse Géolocalisée de l'Economie) constitue un agrégateur de données issues du fichier consulaire de la CCI, enrichi notamment par des données d’ACOSS, de l’INSEE et de la base SIRENE. Elle constitue aujourd’hui une des briques essentielles dans nos traitements statistiques et cartographiques.
+
+La base de données est organisée en schémas, répartis en deux grandes catégories. D’une part, les schémas dits "Bases" regroupent les données de référence, structurées et mises à jour régulièrement (par exemple : INSEE, OpenStreetMap, fichiers consulaires). D’autre part, les schémas "Projets" sont dédiés aux travaux spécifiques tels que les études territoriales sur Marseille, la production de fiches pour les tableaux de bord ou encore les collaborations ponctuelles avec la métropole. Cette organisation permet de compartimenter les traitements tout en assurant une lisibilité des sources mobilisées dans chaque contexte d’analyse.
+
+
+Bien que l'organisation de la Data distribuée permette de faire fonctionner les traitements de données, elle reste loin d’être optimale. L’absence d’un service centralisé dédié à la data oblige à une coordination informelle entre les services, et repose largement sur l’implication individuelle de quelques profils techniques. Cela implique un effort constant pour maintenir les bases à jour, assurer l’intégration régulière des nouvelles sources, et répondre dans des délais courts aux demandes des urbanistes ou des partenaires territoriaux. Cette charge, bien que maîtrisée, représente une contrainte structurelle et rend l’activité particulièrement sensible aux aléas de disponibilité ou de surcharge ponctuelle.
+
+
+
+\subsection{La géographie et son application}
+La géographie est une science humaine, étudiant l'homme à travers la composante spatiale. Longtemps elle a eu pour but une représentation exhaustive de la planète, elle a évolué pour expliquer des faits sociaux. Cette science offre une visualisation unique au services d'autres sciences telles que l'histoire, l'économie ou les sciences de l'environnement.
+
+Dans un environnement institutionnel comme celui de la CCIAMP, les données liées au territoire sont omniprésentes. Elles structurent la manière dont on observe, analyse et compare les dynamiques économiques locales. La géographie ne se limite pas ici à une discipline académique : elle devient un cadre d’organisation des informations, une manière d’interroger le réel à travers l’espace. Du point de vue organisationnel, à la CCIAMP, la géographie constitue un langage commun entre les profils techniques de l’équipe data et les urbanistes ou aménageurs du territoire, car elle permet de faire le lien entre des logiques de calcul et des enjeux de terrain.
+
+La géographie permet aussi de comprendre que les objets ne sont pas isolés, mais en interaction : un commerce est localisé dans une rue, intégrée à un quartier, rattaché à une commune, elle-même membre d’une intercommunalité. Ces emboîtements spatiaux influencent directement les politiques publiques et les analyses menées par la chambre consulaire.
+
+Derrière ces enjeux, il y a des objets géographiques et mathématiques : points, lignes, polygones, et des phénomènes continus comme la densité ou l’attractivité. Il y a également des concepts comme la distance, la contiguïté, l’appartenance à une zone ou à un réseau. Ces notions prennent tout leur sens dans un contexte de traitement de données où l’on cherche à spatialiser les phénomènes et à les croiser avec des variables économiques ou démographiques.
+
+C’est à partir de cette lecture géographique du territoire que mes travaux de géomatique ont été conduits. Loin de se limiter à des considérations techniques, ils s’inscrivent dans une logique plus large de connaissance du territoire, de comparaison intercommunale et de mise en cohérence de sources hétérogènes.
+
+La carte est l'outil privilégié du géographe, mais en réalité, également du statisticien.
+En effet, 80\% des données existantes ont une composante géographique.
+
+\section{Les bases de données et la géographie}
+
+%http://postgis.fr/chrome/site/docs/workshop-foss4g/doc/index.html
+\subsection{Stockage de la donnée}
+
+Comme beaucoup d'organismes et d'entreprises, le service études stocke ses données sur un serveur. 
+pour sauvegarder une requête il existe trois moyens
+
+\textbf{Table} : pour stocker la donnée "telle quelle" point négatif : Il s'agit d'un résultat final, ce n'est pas fait pour sauvegarder  un script.
+
+\textbf{Vue} : stocke une requête SQL (le “script”), mais ne sauvegarde pas les données. Chaque fois qu’on consulte la vue, la requête est exécutée et les résultats sont calculés en temps réel.
+
+\textbf{Vue matérialisée} : stocke le résultat de la requête (les données calculées), et éventuellement aussi la définition de la requête. Elle ne se régénère pas automatiquement sauf si on la rafraîchit (manuellement ou programmé). Elle consomme plus de stockage car elle conserve les résultats.
+
+Procédure propre à notre fonctionnement interne :
+quand on récupère la donnée d'une table, par exemple le recensement de la population Insee : \texttt{base\_insee\allowbreak\_rp\allowbreak\_ic\allowbreak\_evol\allowbreak\_struct\allowbreak\_pop\allowbreak\_2021}
+Nous intégrons la donnée grâce à l'ETL Pentaho Data Integration. Outre les vérifications de type de champs, on n'apporte aucune modification aux noms de champs ou nom de table. Mais pour ne pas à avoir à modifier les requêtes des dashboards ou les connexions à chaque mise à jour, on fait appel à des vues. ainsi, grâce à un script, on stocke la dernière version dans la vue \texttt{base\_insee\_rp.ic\_evol\_struct\_pop\_a1} (a1 étant le nom donné à l'année la plus proche que nous ayons en référence). dans le script de création de la vue, le changement de nom des champs : on retire les années, pour que la vue soit identique d'une année sur l'autre.
+
+Par exemple, le fichier Insee « Mobilités professionnelles des individus » propose sur le thème des déplacements entre le lieu de résidence et le lieu de travail un ensemble de variables sur les individus. Chaque année, sort base\_insee\_rp.mobpro\_2023 par exemple. Nous la nommons base\_insee\_rp.mobpro\_a1 sur le serveur, et lors de l'intégration, nous écrasons la version précédente pour celle ci, en conservant la structure, nom des colonnes.
+
+\subsection{Indexation}
+% Contenu sur les index spatiaux GIST
+Pour améliorer les performances d'une base de données, il est courant d’utiliser des index sur les colonnes d'une table. Sans index, le système doit parcourir l’intégralité de la table ligne par ligne pour identifier celles qui correspondent à la requête. Cette méthode devient inefficace lorsque la table contient un grand nombre de lignes, comme c’est le cas pour les données de la CCI, surtout si seules quelques-unes (voire aucune) satisfont la condition écrite dans la requête.
+L’index le plus répandu, que nous avons étudié en M2, est le B-tree. Il permet d’optimiser les requêtes d’égalité et les plages de valeurs sur des colonnes triables. Dans PostgreSQL, l’optimiseur envisage l’usage d’un index B-tree lorsqu’une comparaison avec un opérateur d’égalité implique une colonne indexée.
+Les Generalized Search Trees (GiST) offrent une alternative plus flexible, particulièrement adaptée aux données géométriques. Contrairement aux B-trees, ils ne permettent pas d’indexer directement les objets géométriques, mais plutôt leurs cadres englobants (bounding boxes). Cette structure rend possible des requêtes de type "plus proche voisin" ou "intersection spatiale".
+Le mécanisme repose sur une évaluation en deux étapes. D’abord, une première passe utilise les cadres englobants pour filtrer grossièrement les entités candidates. Ensuite, un second test plus précis est effectué uniquement sur cette sous-sélection. Ce processus réduit considérablement le volume de calculs nécessaires.
+L’annexe (cf. image) illustre ce principe : seule la ligne rouge intersecte réellement l’étoile jaune. Toutefois, si l’on considère les cadres englobants des entités, deux lignes (la rouge et la bleue) croisent la boîte entourant l’étoile. Ainsi, la base interroge d'abord "quelles boîtes croisent celle de l’étoile ?", puis affine le résultat avec un test exact de géométrie. Ce système en deux temps améliore significativement les performances, surtout sur des tables volumineuses.
+
+
+\subsection{Spatialisation}
+% Contenu sur la gestion des coordonnées
+\subsubsection*{Types d'objets :}
+
+Un objet peut avoir l'une des formes suivantes: point, ligne, polygone ou multipolygone. Dans les données de la CCIAMP, un point peut servir de représentation d'un commerce ou d'une entreprise. (dans l'absolu, une entreprise peut-être représenté par diffluents types : point, polygone pour la surface)
+Une succession de segments : un chemin de fer ou une ligne de métro. Les polygones quant à eux sont les représentations des communes, des agglomérations, métropoles. Une commune possède plusieurs géométries : elle est délimitée par un périmètre arrêté, mais en urbanisme, il en existe plusieurs, plus rapprochés, qui permettent de réaliser des études sur le coeur de la ville, avec une interprétation différente et parfois politique: le SDUC, DAACL, EDV sont des périmètres différents sur lesquels j'ai pu travailler (cf Lexique urbanisme et Annexe 16). 
+Dans le cadre de l'étude du centre ville de Marseille, le périmètre était un enjeu important. Notamment dans l'idée de comparaison économique et démographique entre les communes. Des communes peuvent être de tailles et superficies différentes, mais avec des centre villes proches lorsqu'on les étudie avec un périmètre rapproché.
+
+\texttt{(Différents types d'objets sur POSTGIS : voir Annexe 1)}
+
+\subsubsection*{Coordonnées :}
+
+Pour représenter sur une surface plane une planète ronde, plusieurs référentiels, calculés à partir d'élipsoïdes différents, existent.  [...]
+Lors de la manipulation de données géographiques, dès l'intégration dans la base de données, il est important de connaître le système de coordonnées choisi. Sur PostgreSQL, des fonctions existent afin de connaître la projection : \texttt{st\_srid}, qui indiquera 2154, 4326 (WGS84).
+Les coordonnées peuvent être deux colonnes longitude ou latitude, mais dans la plupart des cas auxquels j'ai fait face, il s'agissait d'un seul champs "geom", geométrie"
+
+Il arrive toutefois que cette géométrie soit techniquement présente dans la table, mais inutilisable si aucun système de référence n’y est associé. Dans ce cas, il faut impérativement utiliser la fonction \verb|ST_SetSRID| pour forcer l’affectation d’un SRID valide, sans quoi il est impossible de projeter ou de croiser correctement les données sur une carte. À noter que ce type de données spatiales, notamment en multipolygone ou en haute résolution, peut considérablement alourdir la taille d’une table en base.
+
+
+
+
+\subsection{Analyse spatiale}
+% Exemples et explications
+Lors de la manipulation d’objets spatialisés, nous pouvons être confrontés à trois types de géométrie :
+
+\begin{itemize}
+    \item \textbf{Des points} : ils représentent par exemple, dans les données de la CCI, une entreprise, un local commercial ou un bâtiment.
+    \item \textbf{Des lignes} : routes, chemins de fer, lignes de métro ou itinéraires de bus.
+    \item \textbf{Des polygones} : un carreau (200\,m~$\times$~200\,m), un iris (unité spatiale regroupant environ 5\,000 habitants, très utilisée en statistiques), ou une commune.
+\end{itemize}
+\vspace{1em} % <- saut de ligne vertical
+Afin d’obtenir, par exemple, le nombre d’institutions ou le niveau d’activité économique dans une zone, une simple jointure sur le code INSEE de la commune n’est souvent pas suffisante. Il est alors nécessaire de croiser le nombre de points superposés à un polygone : on parle alors de \textit{jointure géographique}.
+
+\subsection{Outils SIG}
+% Utilisation de QGIS dans son contexte, postgis, parler du fait qu'on peut réaliser une même tâche avec qgis et sql, et qu'il existe plusieurs logiciels de SIG
+\subsubsection*{QGIS comme outil d’analyse cartographique}
+QGIS (Quantum GIS) est un logiciel libre et open source de système d'information géographique (SIG), qui offre des fonctionnalités avancées de visualisation, de traitement et d’analyse de données spatiales.
+
+Son usage est très varié et s’adapte à de nombreux domaines professionnels. L’un des atouts majeurs de QGIS est sa capacité à se connecter directement à des bases de données, notamment spatiales comme PostGIS. Il permet ainsi d’effectuer des opérations de manipulation, de regroupement, de calcul ou de filtrage des données, comparables à ce que l’on peut réaliser en SQL. Autrement dit, une même tâche peut être accomplie soit via l’interface graphique de QGIS, soit par des requêtes SQL, illustrant la complémentarité entre outils SIG et langages de requête.
+
+Du 10 au 12 juin, mon tuteur et moi avons participé aux rencontres utilisateurs QGIS d'Avignon, où nous avons assisté à des conférences ainsi que des ateliers techniques. j'ai pu découvrir que de nombreux domaines et métiers étaient adeptes de QGIS. En effet, nous étions parmi des datas, géographes, archéologues et même historiens.
+
+Nous avons pu découvrir des extensions, qui sont à l'instar des packages sur R, des fonctionnalités codées par des utilisateurs de QGIS afin d'exploiter des données. Cela a permis beaucoup de réflexion entre nos problématiques de données et solutions récentes ou en cours de développement.
+
+L’extension MorphAL, par exemple, facilite l’analyse morphologique du paysage en automatisant le calcul d’indicateurs géométriques, pertinents notamment pour l’étude des formes parcellaires dans un contexte d’aménagement. De même, l’outil Topomine, basé sur les données de l’IGN, permet une exploration avancée de la toponymie française grâce à des fonctionnalités de requêtes textuelles, y compris par expressions régulières. Le croisement entre formes parcellaires et noms de lieux anciens ouvre ainsi des pistes d’analyse historiques et géographiques intégrées.
+
+Un autre outil marquant fut Lizmap, une solution open source permettant de publier des projets QGIS sur le web. Cette plateforme repose sur une architecture OGC (WMS/WFS) et PHP, et permet de rendre interactives des cartes liées dynamiquement à une base de données PostgreSQL. Cela offre un fort potentiel pour la diffusion de cartes interactives dans des contextes collaboratifs, comme les démarches participatives ou les plateformes de visualisation publique.
+
+Par ailleurs, certaines présentations institutionnelles ont mis en lumière des cas d’usage concrets, notamment autour du PSMV (Plan de Sauvegarde et de Mise en Valeur) d’Avignon, structuré autour de QGIS et de QField pour la saisie terrain. Ces pratiques trouvent un écho dans notre propre étude sur le secteur sauvegardé de Marseille, dont le périmètre est comparable. D’autres outils présentés, comme le plugin Dataplotly pour intégrer des graphiques dans les mises en page cartographiques ou les extensions d’automatisation pour générer des atlas, démontrent également la capacité de QGIS à aller au-delà de l’analyse pour produire des livrables complets.
+
+Enfin, certaines fonctionnalités spécifiques, comme la possibilité d’associer des photos géolocalisées à des relevés via QField ou la création d’indicateurs d’évolution du littoral à l’aide du plugin Coastline Change, bien que plus spécialisés, illustrent l'étendue des cas d’usage couverts par l’écosystème QGIS.
+
+Bien que QGIS se distingue par sa gratuité, sa communauté relativement active et son extensibilité via de nombreuses extensions, il n’est pas le seul logiciel SIG utilisé dans les milieux professionnels. Des solutions propriétaires telles qu’ArcGIS, MapInfo ou encore FME sont également largement répandues, notamment dans les collectivités ou les bureaux d’études disposant de budgets plus conséquents. Ces outils offrent parfois des interfaces plus robustes pour certains types d’analyses, ou des fonctionnalités intégrées orientées vers des usages métiers spécifiques. Cependant, QGIS s’impose aujourd’hui comme une alternative sérieuse, notamment grâce à sa compatibilité native avec des bases de données spatiales comme PostGIS, permettant un travail intégré, fluide et reproductible entre interface graphique et requêtes spatiales. Cette interopérabilité constitue un point d’appui central dans notre démarche, que nous détaillerons dans la section suivante consacrée à l’environnement PostgreSQL/PostGIS.
+
+\subsubsection*{PostGIS : extension spatiale de PostgreSQL}
+
+PostGIS est une extension spatiale du système de gestion de bases de données relationnelles PostgreSQL. Elle permet de manipuler des objets géographiques directement dans des tables SQL, via des fonctions dédiées à l’analyse spatiale (par exemple ST\_Intersects, ST\_Buffer, ST\_Area, etc.). 
+
+Contrairement à des outils plus généralistes, PostGIS ne peut pas être installé sur n’importe quel SGBD. Il est exclusivement compatible avec PostgreSQL, qui est l’un des rares systèmes open-source à intégrer aussi profondément la gestion des types géométriques (point, ligne, polygone, multipolygone, etc.). Il est donc nécessaire que le serveur de base de données utilisé repose spécifiquement sur PostgreSQL. Cette contrainte implique un choix technique structurant en amont d’un projet SIG : si l’on souhaite effectuer des traitements géographiques complexes en SQL, il faut s’assurer que l’infrastructure permet l’installation et le support de PostGIS.(postgis est une extension de Postgresql et donc ne peut fonctionner qu'avec lui)
+
+\section{Géomatique et analyse de données}
+\subsection{Projet recensement}
+%Collecte de données de terrain pour l'étude de Marseille
+
+\subsubsection{Contexte et état des lieux}
+En début d’année, la région Sud a officialisé une collaboration avec la CCIAMP, la Métropole Aix-Marseille-Provence et la Ville de Marseille dans le cadre d’une vaste étude dédiée au centre-ville marseillais. Ce projet s’inscrit dans une logique d’observation urbaine renforcée, visant à dresser un état des lieux précis du tissu commercial, socle essentiel à toute réflexion d’aménagement ou de revitalisation. Cette opération fait suite à l'annonce en début d'année du départ des Galeries Lafayette, clé de voûte du commerce du Centre Bourse. S'en suit un questionnement sur l'avenir du centre commercial, l'impact sur les tendances de consommation des habitants ainsi que sur la survie des commerces restants.
+
+Toutes les CCI ne procèdent pas à l'identique. En Occitanie, c'est la CCI régionale qui recense pour les cci territoriales. Ici, c'est la CCIAMP (une CCI métropolitaine) qui recense pour ses propres études, ainsi que dans le cadre de conventions, pour d'autres organismes tels que l'AUPA, la métropole. Les recensements de la cci ont commencé autour de 2010, et sont classés par vagues (par exemple, la vague 2023 comptabilise tous les recensements entre 2023 et 2025). 
+
+Un même local n'est recensé qu'une fois par vague.
+
+Les premiers recensements de la CCIAMP ont été menés sur support papier, avec quelques expérimentations en vidéo. Ce n’est qu’au cours des deux dernières années qu’un tournant numérique s’est opéré, grâce au développement par mon tuteur d’une application mobile dédiée \textbf{(cf. Annexe 3)}. Celle-ci permet aux recenseurs de saisir directement sur leur téléphone l’ensemble des informations pertinentes. Si les opérations de recensement sont désormais bien intégrées au fonctionnement du service études, l’ampleur de la campagne de cette année, portant sur près de 7 000 locaux, représentait un défi inédit.
+
+\subsubsection*{Côté utilisateur :}
+
+Le recensement est une photo d'une cellule commerciale à l'instant t. Le recenseur renseigne ce qu'il  peut observer sur le local commercial : nombre de mètres carrés, adresse, état de la façade, s'il est situé en rez de chaussée ou à l'étage, puis ce qui est relatif au commerce : enseigne, famille d'activité, vacance commerciale éventuelle, s'il existe un recensement antérieur, que s'est il passé ? Pas de changement, fermé, changement d'activité, changement d'enseigne. Si le lieu a déjà été recensé, les points du précédent recensement son présents sur la carte, tandis que s'il s'agit d'un nouveau commerce ou d'une zone qui n'a jamais été représentée par la CCI, il faut ajouter le point.
+
+L’observation de terrain, bien qu’essentielle, ne suffit pas toujours à elle seule pour garantir la fiabilité des données collectées. Un temps de vérification est souvent nécessaire à l’issue de chaque séance de recensement. Certaines situations peuvent prêter à confusion. Un local fermé au moment du passage du recenseur peut l’être temporairement, pour congés ou travaux, alors qu’il était ouvert la veille. À l’inverse, un commerce peut sembler actif sans l’être réellement.
+
+D’autres cas posent des difficultés de classification. Lorsqu’un établissement exerce plusieurs activités en même temps, il n’est pas toujours évident de lui attribuer une seule catégorie. Dans ce type de situation, il devient nécessaire d’effectuer des recherches complémentaires, notamment à l’aide du site du SIREN, afin de vérifier l’activité principale déclarée. Il est également possible de consulter l’historique via Google Street View pour déterminer, par exemple, depuis quand un commerce occupe un local ou s’il s’agit d’une ouverture récente.
+
+
+\subsubsection*{Côté géomaticien :}
+
+Il est nécessaire d'intervenir à plusieurs moments, avant, pendant et à la suite du recensement.
+Avant le recensement, vérification de l'éventuelle existence ou non de vagues précédentes. si c'est le cas, il faut injecter des "points" avant le recensement, de récupérer la nouvelle donnée, de faire des modifications sur l'interface en fonction des demandes d'utilisateurs.
+
+Lorsque les équipes sur le terrain ont fini de récupérer les données, un processus de vérification a lieu. Tout d'abord, vérification que le recenseur n'a pas oublié de champs, par exemple que l'enseigne a un secteur d'activité. Ensuite, vérification qu'il ne manque pas de données à cause d'une erreur dans l'intégration ;  chaque local a un id, un numéro unique qui lui est propre et qui ne change pas, même lorsque l'enseigne est modifiée. Il faut vérifier qu'il n'y ait pas de doublons ou un id manquant, une date, que le nom du recenseur ait également été pris en compte.
+
+\subsubsection{Réalisation de l'étude}
+
+La procédure mise en œuvre pour l’étude du centre-ville de Marseille s’est articulée autour de plusieurs étapes : la phase de recensement sur le terrain, la création de tableaux de bord pour le suivi des données collectées, l’analyse des indicateurs socio-démographiques et économiques, puis la rédaction de l’étude finale, le tout ponctué de réunions de pilotage avec les différents acteurs.
+
+Le rythme de travail a été soutenu tant pour l'équipe data, responsable de la donnée, et pour les recenseurs qui passaient beaucoup de temps sur le terrain.
+J'ai à la fois participé à 5 étapes étant : 
+\begin{itemize}
+    \item \textbf{Recensement}, qui nécessite de la rigueur
+    \item Gestion de l’\textbf{application} créée par mon tuteur ("de l'autre côté de l'écran")
+    \item Création du nouveau \textbf{dashboard} permettant de visualiser les chiffres clés du recensement
+    \item \textbf{Extraction de données}
+    \item Création de slides présentant le centre-ville de Marseille, incluant :
+    \begin{itemize}
+        \item Présentation de quelques graphiques
+        \item Génération d’images par intelligence artificielle pour des scénarios fictifs
+    \end{itemize}
+\end{itemize}
+\vspace{0.5em}
+
+Un périmètre spécifique a d’abord été dessiné, puis validé collectivement par l’ensemble des acteurs impliqués. Le choix de définir un périmètre sur mesure plutôt que d’en reprendre un existant n’était pas anodin. Il répondait à la volonté d’adapter le découpage aux dynamiques commerciales locales, en intégrant notamment les grands pôles commerciaux du centre-ville, chacun ayant ses propres caractéristiques. C’est le cas par exemple du centre Bourse, situé à proximité immédiate du Vieux-Port, dont l’activité s’est progressivement essoufflée, ou encore de la rue Paradis, axe commerçant emblématique aux spécificités bien différentes.
+
+À l’intérieur de ce périmètre, un redécoupage en zones d’analyse a été opéré, dans une logique de cohérence économique. Ce choix, justifié sur le plan analytique, a toutefois soulevé plusieurs questions et défis techniques au sein de l’équipe data. Les nouvelles zones ne coïncidaient pas toujours avec les découpages administratifs habituels : certaines empiétaient sur plusieurs arrondissements ou recoupaient différents IRIS. Quelques semaines auparavant, j’avais mis en place un tableau de bord automatisé permettant de visualiser les chiffres clés par commune et par arrondissement. Or, ce format ne permettait pas de restituer les données selon ces nouvelles zones. J’ai donc dû concevoir un second tableau de bord, entièrement dédié à cette étude, dont l’objectif était de restituer les indicateurs en tenant compte du nouveau découpage, spécifiquement défini pour l’occasion. 
+
+A l'instar des autres tableaux de bord réalisés au cours de mon stage et en début d’alternance, j’ai commencé par rédiger des requêtes SQL afin d’extraire les indicateurs pertinents, que j’ai ensuite enregistrés sous forme de vues dans la base de données. Ces vues ont été reliées à des fichiers Excel via une connexion ODBC, ce qui permet une synchronisation dynamique des données : à chaque mise à jour des tables sur le serveur PostgreSQL, il suffit d’un simple clic pour actualiser les indicateurs dans Excel. Afin de fluidifier davantage le processus, j’ai développé un script VBA permettant de rafraîchir automatiquement l’ensemble des tableaux de bord en une seule opération.
+
+Les données issues du recensement représentent une véritable plus-value pour l’étude, en raison de leur caractère très récent et de leur fiabilité, puisque produites directement par un observateur humain sur le terrain. Elles apportent une information de terrain précieuse, difficilement remplaçable par des données statistiques seules. Le fichier SIREN, fournisseur des données d’identité des entreprises et des établissements, est le plus proche de ce que nous produisons, mais la mise à jour la plus récente est de 2023. Et la géolocalisation n'est pas aussi fiable que dans notre base, car il s'agit de géolocalisation automatique.
+
+Toutefois, l’analyse nécessitait également d'autres sources complémentaires, notamment des données socio-démographiques produites par l’INSEE, à trois niveaux : celui du périmètre spécifique de l’étude, celui de la ville de Marseille dans son ensemble, et enfin celui de la métropole Aix-Marseille-Provence.
+Ces données, disponibles uniquement à l’échelle des IRIS ou des arrondissements, ont demandé un travail de reconstitution. Il a fallu assembler un ensemble d’IRIS de manière à obtenir un périmètre aussi proche que possible de celui arrêté en amont par les partenaires de l’étude.
+
+Par ailleurs, les données économiques mobilisées ne provenaient pas de l’INSEE, mais de la base MAGE, développée en interne par le service études de la CCIAMP. Il s'agit d'une agrégation de sources diverses : le fichier consulaire de la CCI, "ACOSS" (la base de données de l'urssaf) et gouvernementale. Ces données sont géolocalisées à l’échelle du point, c’est-à-dire au niveau précis de chaque établissement, ce qui a permis un croisement simple et direct avec le périmètre d’analyse défini dans le projet.
+(explications plus complètes de MAGE Cf. Annexe 17)
+
+
+Une fois l’ensemble des données mises à disposition des chargés d’études en urbanisme, la phase de rédaction de l’étude peut débuter. Celle-ci combine des analyses quantitatives et qualitatives afin de produire un diagnostic complet de l’état du centre-ville, accompagné de scénarios d’évolution et de propositions d’actions concrètes. J’ai contribué à la rédaction du support d’analyse, tout en apportant un appui à la réalisation des cartes, en collaboration avec mon tuteur. Enfin, pour illustrer les scénarios prospectifs évoqués dans le rapport, j’ai produit des visuels à l’aide d’outils d’intelligence artificielle, dans le but d’offrir une représentation graphique accessible et engageante \textbf{(cf. Annexes 4)}.
+
+\subsubsection{Suite du projet et limites}
+Cette étude a profondément modifié les plannings et les méthodes de travail du service, au point de nécessiter une réorganisation complète du fonctionnement habituel. Au début de l’année, il était envisagé de revoir la structure de la base de données en abandonnant l’organisation actuelle par vagues au profit d’un classement par années civiles. Actuellement, les données sont regroupées par vagues : par exemple, la vague 2023 regroupe les recensements réalisés entre 2023 et 2025, tandis que la vague 2020 couvre ceux de 2020 à 2022. Ce fonctionnement, mis en place il y a quelques années aux débuts du recensement mené par la CCIAMP, avait initialement du sens. Cependant, il montre aujourd’hui ses limites : le choix des années de référence pour chaque vague devient arbitraire, et il est nécessaire de créer une nouvelle vague dès qu’une commune doit être recensée à nouveau. Ce modèle perd ainsi en clarté et en efficacité. Néanmoins, la refonte prévue n’a pas pu être réalisée cette année, en raison de la charge de travail liée au recensement de Marseille, qui a mobilisé l’essentiel des ressources et du temps disponibles. 
+
+Pendant longtemps, les principales limites étaient liées aux outils technologiques disponibles. Cependant, l'application mobile utilisée pour le recensement a progressivement évolué afin de répondre aux besoins exprimés par les équipes terrain. De nouveaux champs ont été ajoutés au fil de l’eau, en fonction des retours des recenseurs.
+
+Cette évolution fonctionnelle a cependant mis en lumière une difficulté importante liée à la structuration des données historiques. Comme mentionné précédemment, chaque recensement appartient à une vague, et l’un des indicateurs majeurs analysés est l’état de mutation d’un local, c’est-à-dire la comparaison entre l’activité actuelle et celle recensée lors de la vague précédente. Le problème est que, selon les zones couvertes par le périmètre d’étude, les référentiels disponibles variaient fortement. Certaines zones n’avaient pas été recensées depuis 2012, d’autres avaient fait l’objet d’un passage entre 2018 et 2020, et certains locaux n’avaient jamais été recensés, bien qu’ils existaient déjà à l’époque.
+
+Il a donc fallu, comme on le ferait lors d’un nettoyage de données en amont d’une analyse, uniformiser et fiabiliser les données propres à la CCI. Pour cela, l’année de référence a été fixée à 2018. Cette décision impliquait de nombreuses précautions dans l’interprétation : il ne s’agissait pas simplement de corriger ou de compléter des données, mais de tenter de reconstruire une vision cohérente de la situation à une date donnée. Pour la première fois, nous avons ainsi dû mettre en place un processus de rétropolation, afin de repositionner tous les commerces sur une base temporelle commune, centrée sur l’année 2018. 
+
+La donnée n’est jamais parfaitement fiable, et il est essentiel de l’accepter comme une composante inhérente à tout travail d’observation de terrain. Bien que les informations aient été traitées avec rigueur, un certain niveau d’erreur subsiste toujours. Malgré les vérifications réalisées en amont et en aval du recensement, la dimension humaine reste à la fois un atout et une source potentielle de variation. Elle apporte une finesse d’analyse qu’aucun dispositif automatisé ne pourrait reproduire, mais introduit aussi des écarts d’interprétation.
+
+Il convient d’ailleurs de distinguer l’erreur de l’écart subjectif. Deux personnes peuvent fournir des observations parfaitement sincères mais diamétralement opposées sur un même local commercial, en fonction de leur perception, de leur sensibilité ou encore du contexte dans lequel elles interviennent. Certaines variables illustrent bien cette subjectivité, comme l’évaluation du positionnement d’un commerce — haut de gamme, moyen de gamme ou entrée de gamme — qui dépend largement du regard porté par le recenseur. Ce jugement repose sur des critères visuels, sur une impression générale, sur le ressenti face à la vitrine ou encore sur la comparaison avec les autres enseignes de la même rue.
+
+Cela m'a permis d'apprendre le coût de création de la donnée, dû aux moyens humains, au temps passé sur le terrain, puis le nettoyage méticuleux, sans oublier la gestion d'application en amont.
+
+
+\subsection{Projet de Géolocalisation}
+% Mini-outils SICCI et ICCI
+\subsubsection{Détermination du SIRET d'une entreprise : le projet SICCI}
+
+Les données issues de notre recensement, au-delà des études analytiques qu’elles permettent, sont également valorisées dans plusieurs outils développés en interne, tels que le tableau de bord partenarial avec la métropole ou le comparateur de communes. Ces deux projets ont notamment été réalisés lors de mon précédent stage à la CCIAMP, à l’été 2024.
+
+Cependant, leur réutilisation reste limitée. En effet, le périmètre du recensement ne couvre généralement pas l’ensemble de la commune, mais se concentre souvent sur le centre-ville ou sur certaines zones commerciales dites polarités. De ce fait, ces données ne peuvent pas se substituer aux sources exhaustives telles que le fichier consulaire ou la base SIREN. Lorsqu’un chargé d’études souhaite retrouver un commerce recensé à partir de ces données, l’opération s’avère parfois complexe : l’enseigne peut être différente dans la base SIREN, les secteurs d’activité suivent une nomenclature distincte, et les classifications peuvent diverger.
+
+La donnée-clé manquante pour établir un lien direct entre le recensement terrain et les autres bases est le \texttt{SIRET}. Disposer du numéro \texttt{SIRET} permettrait non seulement de relier les différentes bases de données par jointure, mais aussi d’accéder à des informations complémentaires non observables lors du recensement. Par exemple, pour un commerce identifié sur le terrain, nous pouvons relever son enseigne, l’état du local, sa superficie ou encore son positionnement en gamme, des éléments absents de la base SIREN. En revanche, une fois le SIRET identifié, il devient possible d’obtenir des données enrichies telles que la tranche d’effectifs salariés, la date de création de l’établissement, ou encore le chiffre d’affaires en croisant avec la base MAGE.
+
+\subsubsection*{Réalisation technique}
+
+Afin d’identifier les \texttt{SIRET} des établissements recensés, j’ai dans un premier temps développé un script de \textit{scraping} du site \texttt{societe.com}, à l’aide du langage R. Cette méthode a toutefois rapidement montré ses limites. Bien que nous parvenions à retrouver environ 70\% des \texttt{SIRET}, de nombreuses erreurs persistaient dans les résultats.
+
+Par ailleurs, cette approche reposait sur la structure HTML du site cible, ce qui la rendait particulièrement fragile : une simple modification de l’architecture du site suffisait à rendre le script obsolète. Il devenait donc nécessaire d’opter pour une solution plus robuste, stable dans le temps, et demandant peu de maintenance à moyen ou long terme.
+
+Le développement d’une version plus fiable du dispositif a ainsi nécessité un temps de réalisation plus important.
+
+L’intégration des identifiants SIRET dans les données de recensement repose sur un processus semi-automatisé mis en place via l’outil interne nommé \texttt{SICCI}, pour SIret et CCI. Ce dispositif repose d’abord sur l’exécution d’une vue matérialisée spécifique, nommée \texttt{projet\_sicci.vm\_sicci\_recensement\_etape\_1}, dont le rôle est d’associer automatiquement un SIRET à chaque établissement recensé sur le terrain.
+
+Une composante essentielle de ce dispositif repose sur la standardisation des enseignes avant toute tentative d’appariement. En effet, les dénominations commerciales telles qu’elles apparaissent dans le recensement diffèrent souvent de leur écriture officielle dans la base SIRENE, rendant une correspondance directe peu fiable. C’est dans ce contexte que j'ai développé une fonction SQL spécifique, illustrant les possibilités qu’offre PostgreSQL en matière de traitement textuel avancé.
+
+La fonction \texttt{fct\_sicci\_nom\_enseigne}, définie dans le schéma \texttt{base\_parametres}, vise à transformer une enseigne brute en une chaîne de caractères standardisée, homogène et exploitable pour l’appariement. Elle commence par convertir l’ensemble du texte en minuscules, puis applique une série de remplacements de caractères accentués par leurs équivalents non accentués, afin d’éliminer les variations liées à l’orthographe. Les cédilles, accents graves ou circonflexes sont donc supprimés, ce qui permet de rapprocher des variantes typographiques d’une même enseigne.
+
+Ensuite, l’enseigne est segmentée en mots individuels, ce qui autorise un traitement lexical plus précis. Cette étape permet notamment d’identifier et de supprimer certains termes juridiques comme \og SARL \fg{} ou \og SAS \fg{}, fréquemment ajoutés au nom de l’entreprise mais sans valeur discriminante pour l’identification d’un commerce. Ces mots peuvent être situés en début ou en fin d’enseigne, et sont supprimés s’ils correspondent à une liste prédéfinie.
+
+Enfin, la fonction reconstitue l’enseigne à partir des mots conservés, supprime tous les caractères non alphanumériques à l’aide d’une expression régulière, et convertit le tout en majuscules. Le résultat final est une chaîne homogène, débarrassée des éléments parasites, prête à être comparée aux libellés présents dans la base SIRENE.
+
+Ce travail de nettoyage s’avère fondamental dans le bon fonctionnement du projet \texttt{SICCI}. Il illustre la manière dont des fonctions personnalisées en SQL peuvent être intégrées au cœur d’un processus de data engineering géomatique, en amont d’un appariement spatial. Par cette étape de normalisation, on améliore considérablement la robustesse et la fiabilité des correspondances entre les données de terrain et les référentiels administratifs.
+
+La première étape repose sur quatre sous-stratégies d’appariement successives, classées par niveau de rigueur. Dans chacune, la géométrie, position du commerce est prise en compte, et la distance ne doit pas dépasser quelques dizaines de mètres. La première sous-étape consiste à rechercher une correspondance stricte entre l’enseigne normalisée et l’activité déclarée. Cette méthode est la plus fiable, car elle combine des critères de dénomination, d’état actif de l’établissement, de concordance d’activité et de proximité géographique inférieure à 300 mètres.
+
+En cas d’échec, une troisième approche plus souple est utilisée. Elle s’appuie sur une mesure de similarité typographique de type Levenshtein, limitée à une distance de deux caractères, tout en exigeant une concordance exacte sur le nom de voie et une proximité maximale de 80 mètres. Enfin, une dernière tentative est menée en comparant directement les enseignes brutes, sans normalisation, selon les mêmes critères de distance typographique et spatiale. Cette dernière étape est réservée aux cas les plus incertains et s’applique à des enseignes d’au moins trois caractères.
+
+L’ensemble de ces opérations est encapsulé dans une requête SQL, dans laquelle il est nécessaire d’adapter manuellement la ligne définissant la source du recensement à traiter, par exemple en remplaçant le nom de la vue source par un extrait correspondant à une commune spécifique. L’exécution de la vue prend en général entre 30 et 45 minutes, selon le volume de données.
+
+Une fois cette première phase achevée, une vérification manuelle est indispensable. Elle consiste à comparer le SIRET trouvé automatiquement avec celui éventuellement déjà présent dans le recensement. Trois cas peuvent se présenter. Le premier correspond à une concordance parfaite, auquel cas aucune correction n’est requise. Le deuxième concerne un conflit entre le SIRET du recensement et celui détecté par SICCI. Le troisième, enfin, reflète une absence de correspondance, c’est-à-dire qu’aucun SIRET n’a pu être identifié.
+
+La dernière étape du processus consiste à mettre à jour les données de recensement, en intégrant les SIRET validés à l’issue de la vérification. Cela s’effectue par une requête SQL de type \texttt{UPDATE} qui applique, en fonction de l’identifiant unique de chaque commerce, le SIRET correspondant trouvé via la vue matérialisée.
+
+Ce protocole permet d’automatiser en grande partie une tâche qui, auparavant, nécessitait de longues recherches manuelles. Il améliore considérablement la qualité et l’interopérabilité des données de terrain avec les bases administratives nationales, en particulier la base SIRENE.
+
+\subsubsection*{Ouverture}
+
+À l’issue de la mise en œuvre de ce protocole, environ 60\% des établissements recensés ont pu être associés à un identifiant \texttt{SIRET}. Cette avancée a permis aux chargés d’études de consulter des tableaux enrichis, croisant les données du terrain avec des informations issues de sources administratives telles que SIRENE ou MAGE. 
+
+Dans un second temps, un nouveau script a été conçu en collaboration avec mon tuteur, permettant à un recenseur, via l’application mobile, d’accéder en temps réel aux établissements à proximité. Pour chaque commerce situé dans un rayon défini, l’utilisateur peut visualiser la distance, le nom ainsi que le code d’activité associé. Ce processus parallèle, combiné à l’appariement initial, a significativement amélioré la qualité et la précision de notre base de données.
+
+Un prolongement envisagé, mais resté à l’état de réflexion faute de temps, visait à automatiser une phase de préparation en amont de la mission terrain. L’idée était de détecter les évolutions de l’activité économique avant recensement, en réexaminant les établissements à partir des \texttt{SIRET} issus de la dernière campagne. À cette fin, j’ai intégré un champ \texttt{autodetection} dans la table de recensement, ainsi qu’un script permettant de préremplir cette colonne selon le statut des établissements dans le fichier SIRENE : « ouvert » pour les entités actives, « fermé » pour celles signalées comme inactives. Cela offre un premier aperçu de l’état économique d’une zone avant toute visite.
+
+Cependant, cette fonctionnalité n’a pas encore été connectée à l’interface de l’application mobile. L’objectif aurait été d’afficher ces informations directement pour guider le recenseur, qui aurait ainsi pu confirmer, actualiser ou corriger les fiches en un coup d’œil. Une telle amélioration, en introduisant davantage d’automatisation dans la chaîne de traitement, aurait permis de renforcer la réactivité et la fiabilité du dispositif de mise à jour.
+
+
+Finalement, la Siretisation a contribué au processus de géocodage nommé ICCI.
+
+\subsubsection{Quelle position est la plus fiable ? Le projet ICCI}
+
+Parallèlement au développement du siretiseur SICCI, nous avons mis en place une procédure complémentaire, appartenant à la même logique d'amélioration de la qualité géographique des données : le projet ICCI.
+
+\paragraph{Problématique :} toutes les sources ou tables ne disposent pas d'une géolocalisation de même fiabilité. Théoriquement, les points issus de notre recensement devraient être très précis. Cependant, lorsqu'on n’est pas à l’origine de la donnée, il est difficile d’en évaluer la précision sans indicateurs.
+
+La Base Adresse Nationale (BAN) est la référence officielle pour les adresses en France. On peut y accéder via leur site en déposant un fichier à géocoder. Sur QGIS, l’extension \texttt{QBANO} permet également de requêter cette base.
+
+Dans les tables de données géocodées, on trouve fréquemment deux éléments essentiels : un indice de fiabilité (souvent entre 0 et 1) et un niveau de précision (par exemple, \texttt{housenumber}, \texttt{street}, \texttt{locality}, \texttt{municipality}). Ces informations permettent d'évaluer si les coordonnées ont été déterminées au numéro de rue exact, à la rue seulement, au lieu-dit, ou simplement à la commune.
+
+Afin de consolider et hiérarchiser ces informations, nous avons établi, avec mon tuteur, une grille de fiabilité croisant la source de géocodage et la précision de localisation. Ce tableau sert de base à l’évaluation de la qualité géographique des points. Une seule source peut avoir plusieurs précisions.
+
+\begin{table}[H]
+\centering
+\caption{Hiérarchisation des géocodages selon la source et la précision}
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{indice\_geoloc} & \textbf{src\_geocodage} & \textbf{precision\_geocodage} \\
+\hline
+1 & Recensement & housenumber \\
+2 & FC & housenumber \\
+3 & MAGE & housenumber \\
+4 & QBANO & housenumber \\
+5 & SRN & housenumber \\
+6 & FC & street \\
+7 & QBANO & street \\
+8 & FC & housenumber* \\
+9 & FC & locality \\
+10 & MAGE & locality \\
+11 & QBANO & locality \\
+12 & CCIAMP & municipality \\
+13 & QBANO & municipality \\
+14 & QBANO & indefini \\
+15 & MAGE & indefini \\
+16 & Autre & indefini \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection*{Implémentation technique du géocodage}
+
+Le processus de géocodage varie légèrement selon la source de données, mais repose globalement sur un enchaînement de traitements sous QGIS, combinés à des fonctions SQL exécutées dans PostgreSQL. Trois sources principales ont été traitées dans ce cadre : \textbf{le fichier consulaire (FC)}, \textbf{MAGE} et \textbf{SRN}. 
+
+Ce processus repose sur un modèle multi-étapes dans QGIS. Les adresses sont d’abord géocodées via l’extension \texttt{QBANO}, puis consolidées par scripts successifs et fonctions PostgreSQL (nommées comme par exemple \texttt{fct\_fc\_etape8\_dans\_geocodage}, qui vérifient les hiérarchies pour ne pas dégrader la qualité du géocodage). Des couches intermédiaires (ex. \texttt{étape1a}, \texttt{étape2}, \texttt{temporary\_points}) permettent de valider visuellement les points.
+
+QBANO fonctionne par champs et demande le nom de la commune, le code postal et code insee, ainsi que l'adresse. On peut procéder avec deux utilisations de QBANO pour les mêmes données dans certains cas où l'adresse est répartie entre plusieurs champs. Avec l'adresse la plus précise d'abord
+
+Selon la source, les données sont géocodées ou contribuent au géocodage.
+
+A l'heure actuelle, nous avons développé : 
+
+\begin{itemize}
+    \item \textbf{Géocodage du Fichier consulaire } 
+    
+    \item \textbf{Géocodage du SRN (Siren)} 
+    
+    \item \textbf{Géocodage de MAGE :} 
+    
+    \item \textbf{Géocodage du Recensement} 
+\end{itemize}
+
+Les adresses du recensement sont considérées comme fiables par défaut. Pour le reste, on leur applique le géocodage de QBANO s'il est plus pertinent que la géolocalisation actuelle.
+
+Ces processus assurent une traçabilité complète du géocodage, ainsi qu'une possibilité d'audit manuel à chaque étape. Le fichier \texttt{geocodage\_siret} centralise finalement les points géolocalisés validés.
+
+\subsubsection*{Ouverture}
+
+Améliorer la fiabilité du géocodage constitue un levier essentiel pour renforcer la qualité des données. Une localisation plus précise réduit les risques d’erreurs lors des opérations de jointure spatiale, notamment dans les analyses où l’appartenance géographique à un périmètre d’étude est déterminante.
+
+Même un déplacement minime, de quelques mètres seulement, peut faire passer un établissement à l’intérieur ou à l’extérieur d’une zone d’analyse, affectant ainsi les résultats obtenus dans les tableaux de bord ou les indicateurs produits. La robustesse des décisions basées sur ces données dépend donc fortement de la précision géographique initiale.
+
+\subsection*{Conclusion section 5.2 — Projet de Géolocalisation}
+
+Les projets SICCI et ICCI ont permis de poser les bases d’une structuration fine de la donnée géographique au sein de la CCIAMP, en combinant des approches de data engineering, de traitement sémantique et de géomatique appliquée.
+
+Le projet SICCI a apporté une solution semi-automatisée robuste pour l’identification des SIRET à partir des données issues du terrain. En normalisant les enseignes et en intégrant des critères de proximité typographique et spatiale, il a permis de fiabiliser l’appariement entre données internes et référentiels administratifs, tout en renforçant leur interopérabilité. Cette brique fonctionnelle s’est révélée stratégique pour enrichir les analyses menées dans les outils comme les tableaux de bord partenariaux ou le comparateur de communes.
+
+En parallèle, le projet ICCI a structuré une méthodologie de qualification de la précision géographique. À travers une hiérarchisation des sources et des niveaux de fiabilité, il permet de mieux contrôler la qualité des coordonnées spatiales utilisées. L’intégration de ces procédures dans un pipeline reproductible garantit à la fois transparence, auditabilité et pérennité des traitements.
+
+Ces deux dispositifs, bien que techniquement distincts, répondent à un même objectif : améliorer la qualité des données spatialisées afin d’en faire des supports fiables pour la décision publique. En croisant les dimensions sémantiques (identifiants) et spatiales (géocodage), ils posent les fondations d’une gouvernance renforcée de la donnée à l’échelle territoriale.
+
+Ces démarches pourraient à l’avenir être élargies à d'autres jeux de données ou intégrées dans des processus amont, comme la préparation d’un recensement, afin d’anticiper les états d’activité des établissements et d’affiner les priorisations de terrain.
+
+\subsection{Projet fiches essentiel}
+% Présentation des fiches pratiques ou outils utiles, amorce sur le TDB Partenarial réalisé pendant le stage
+Dans le contexte de la refonte du site internet de la CCIAMP, mes responsables ont exprimé le besoin de disposer de fiches synthétiques par commune, présentant des indicateurs clés. L’objectif était double : valoriser les services proposés par le département en charge des données territoriales, et fournir un support clair et accessible pour les partenaires et usagers.
+
+En m’appuyant sur la méthodologie employée pour les tableaux de bord liés au recensement, j’ai conçu deux séries de fiches regroupant des informations pertinentes sur les communes de la région Provence-Alpes-Côte d’Azur.
+
+\textbf{Réalisation technique}
+
+Les indicateurs présentés dans les fiches ont été extraits via des requêtes SQL, exécutées depuis Excel grâce à une connexion ODBC (un Open Database Connector). Un système de macros VBA permet de sélectionner une commune parmi les 900 que compte la région, puis de générer automatiquement la fiche correspondante au format PDF à partir d’une liste déroulante.
+
+La majorité des données mobilisées concerne les établissements d’entreprises, et sont donc géolocalisées sous forme de points. Pour chaque commune, un découpage géographique précis est disponible, ce qui permet d’associer les établissements à leur territoire communal. Cette correspondance spatiale est effectuée à l’aide de la fonction \texttt{st\_intersects}, qui identifie tous les points situés à l’intérieur du polygone représentant la commune.
+
+
+\textbf{Analyse territoriale à vocation économique et commerciale}
+
+Les fiches communales ont été conçues selon deux orientations distinctes : l’une à visée commerciale, destinée notamment à accompagner les projets d’implantation d’entreprises, l’autre à visée économique, plus spécifiquement pensée pour des acteurs institutionnels, comme les élus.
+Chacune des fiches intègre des données socio-démographiques ainsi que des cartes thématiques, offrant une lecture territorialisée des dynamiques locales.
+
+\textbf{Structure des fiches}
+Chaque fiche est articulée autour de quatre grands axes :
+\begin{itemize}
+\item \textbf{Données socio-démographiques} : population, âge, revenu, taux de pauvreté ;
+\item \textbf{Données économiques} : nombre d’établissements, secteurs d’activité, grands employeurs locaux ;
+\item \textbf{Flux domicile-travail} : taux de navetteurs, concentration d’emploi ;
+\item \textbf{Commerces et équipements} : nombre de commerces de proximité, services de santé, écoles, tourisme, zones d’activités.
+\end{itemize}
+
+Afin de ne pas réaliser une redite des fiches INSEE ou autre type de fiches donnant des données uniquement Open Source, nous avons utilisé les données MAGE CCIAMP, des données propres à notre service avec des estimations calculées à partir de plusieurs sources (que j'ai présentée plus tôt)
+
+
+Il s’agissait du premier projet sur lequel j’ai bénéficié d’une autonomie complète en matière de conception graphique. En comparaison avec le tableau de bord partenarial développé lors de mon précédent stage, j’ai accordé une attention particulière à l’aspect visuel, en cherchant à moderniser la présentation et à optimiser la lisibilité des indicateurs.
+
+Ce projet a également impliqué plusieurs échanges avec l’équipe en charge du site internet. Ces réunions ont permis de mettre en lumière des contraintes techniques et éditoriales auxquelles nous n’avions pas initialement pensé. Malgré ces ajustements, le fait de pouvoir mener l’ensemble du processus, depuis la conception des fiches jusqu’à leur mise en ligne, s’est révélé particulièrement enrichissant et valorisant.
+
+L'avantage principal est qu'étant directement reliées au serveur, elles peuvent être régénérées plutôt rapidement à l'aide d'une rapide intervention humaine.
+
+\section{Géomatique et Machine Learning}
+
+\subsection{Projet CSP}
+% Description du projet utilisant ML + géomatique
+Le but de ce projet est de déterminer où sont situées les csp sur le territoire français, à partir de données socio-économiques insee que nous avons à plusieurs échelles, ainsi que la base des bâtiments à une échelle fine (200m x 200m). 
+
+Plusieurs objectifs sont visés : mettre en place une couche de donnée utilisable dans le cadre d'étude d'implantation commerciale, identifier les lieux de vie de certaines CSP et les mettre en relation avec les lieux de travail, être intégré dans une projet plus important d'estimation de l'impact géographique sur le taux de survie d'un commerce.
+
+Nous avons la répartition des CSP à l’iris, l’idée est donc d’entraîner le modèle à cette échelle, puis de le tester au carreau.
+
+\subsubsection*{Construction du modèle :}
+
+\textbf{(cf. Annexe 5)}
+
+Nos données sont disponibles à l’échelle du carreau (200 m × 200 m), avec des informations détaillées sur la population : nombre d’habitants et de ménages, taux de pauvreté, répartition par âge, statut d’occupation (locataire ou propriétaire), etc. Cette granularité fine est idéale pour la phase de test, mais l’entraînement du modèle nécessite un passage au découpage en IRIS.
+
+Or, l’INSEE ne fournit pas exactement les mêmes variables démographiques selon l’échelle (carreau, IRIS ou commune). Pour conserver un modèle unique et cohérent, il a donc fallu rapprocher ces données afin de les rendre comparables entre les deux niveaux.
+
+Cette étape n’a pas consisté en une simple agrégation : un carreau peut se retrouver partagé entre plusieurs IRIS. La méthode retenue a été de calculer, pour chaque carreau, la proportion de surface appartenant à un IRIS donné, puis de sommer les valeurs pondérées. L’ensemble de cette manipulation a été réalisé en SQL à l’aide des fonctions \texttt{st\_intersects} et \texttt{st\_area}, qui permettent respectivement de détecter les intersections et de calculer les surfaces.
+
+\begin{center}
+\texttt{Poids = st\_area(st\_intersection(carreau.geom, iris.geom)) / st\_area(carreau.geom)}
+\end{center}
+
+Ce poids est à multiplier par la valeur du champ qui nous intéresse, comme le nombre de personnes d’une certaine tranche d’âge.
+Dans notre table finale, nous avons ajouté d’autres données Insee que nous avions déjà (et uniquement) à l’iris : le nombre de personnes de chaque CSP, ainsi que les données de la base nationale des bâtiments :  la somme de volume des bâtiments individuels, collectifs ou ‘indifférenciés’ si l’on ne sait pas.
+Matrice de corrélation
+Une matrice de corrélation a été calculée pour visualiser les relations entre variables explicatives et cibles (CSP). On y observe des corrélations logiques entre certaines classes d'âge, la pauvreté, la structure du logement et les différentes CSP.
+Modélisation
+Trois types de modèles ont été testés pour chaque CSP (CS1 à CS8) :
+\begin{itemize}
+\item Régression linéaire,
+\item Random Forest
+\item XGBoost
+\end{itemize}
+Chaque modèle a été entraîné sur 75\% des données, avec évaluation sur les 25\% restantes.
+La CSP1 est globalement la moins bien déterminée pour chacun des modèles, cela peut être expliqué par le fait qu’il s’agit de la classe des métiers agricoles, qui est moins représentée que les autres sur notre territoire.
+\subsubsection{Évaluation des modèles}
+
+Les résultats des modèles Random Forest (RF) et XGBoost (XGB) appliqués aux différentes classes socio-professionnelles (CSP) sont présentés ci-dessous. Les performances sont mesurées à l'aide des indicateurs RMSE (Root Mean Squared Error) et $R^2$.
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|c c|c c|}
+\hline
+\textbf{Classe} & \multicolumn{2}{c|}{\textbf{Random Forest}} & \multicolumn{2}{c|}{\textbf{XGBoost}} \\
+ & RMSE & $R^2$ & RMSE & $R^2$ \\
+\hline
+\texttt{c\_pop15p\_cs1} & 8.94 & 0.55 & 9.12 & 0.53 \\
+\texttt{c\_pop15p\_cs2} & 21.01 & 0.79 & 21.42 & 0.79 \\
+\texttt{c\_pop15p\_cs3} & 67.56 & 0.87 & 69.15 & 0.86 \\
+\texttt{c\_pop15p\_cs4} & 46.17 & 0.93 & 47.30 & 0.93 \\
+\texttt{c\_pop15p\_cs5} & 59.46 & 0.90 & 60.10 & 0.90 \\
+\texttt{c\_pop15p\_cs6} & 56.98 & 0.84 & 57.63 & 0.83 \\
+\texttt{c\_pop15p\_cs7} & 64.55 & 0.96 & 65.95 & 0.95 \\
+\texttt{c\_pop15p\_cs8} & 98.33 & 0.82 & 99.62 & 0.81 \\
+\hline
+\end{tabular}
+\caption{Performances des modèles RF et XGBoost par CSP}
+\label{tab:model_perf}
+\end{table}
+
+Les résultats montrent que les modèles offrent des $R^2$ satisfaisants pour l'ensemble des classes socio-professionnelles, en particulier pour les CSP~4, 5 et 7. En revanche, la classe \texttt{c\_pop15p\_cs1} affiche des performances plus faibles, probablement liées à une moindre représentation (notamment en zone urbaine).
+
+\textbf{Hypothèse} : l'amélioration du modèle pour la classe CS1 pourrait passer par l’intégration de données contextuelles supplémentaires sur les iris, par exemple le type d’environnement (rural, périurbain, communal dense, etc.). Cela s'explique par les limites de la base des bâtiments qui peine à différentier le bâti à caractère productif de l'habitat pour cette classe (les agriculteurs vivant le plus souvent sur le lieu d'exploitation).
+
+
+Le modèle, une fois entraîné à l’échelle des IRIS à l’échelle nationale, a été appliqué à un second jeu de données au format carreau (200\,m x 200\,m), structuré avec les mêmes variables mais sans valeurs connues pour les CSP. 
+
+Afin de perfectionner ces valeurs, une dernière étape de traitement spatial a été réalisée en SQL. L'objectif est de répartir les populations prédites (par CSP) à l’échelle du carreau de 200 m, tout en respectant les totaux observés à l’échelle IRIS.
+
+Cette étape repose sur une normalisation spatiale, fondée sur la proportion d’intersection entre un carreau et son IRIS. Concrètement, pour chaque carreau intersectant un IRIS, on calcule la part d’aire qu’il représente dans l’IRIS, puis on pondère les prédictions issues du modèle en conséquence :
+
+
+\texttt{st\_area(st\_intersection(carreau.geom, iris.geom)) / st\_area(carreau.geom)}
+
+Dans un premier temps, cette pondération permet de répartir les volumes de population modélisés (par CSP) à l’échelle des carreaux. Ensuite, pour garantir la cohérence avec les données INSEE connues à l’échelle IRIS, une normalisation finale est effectuée : les valeurs de chaque CSP sont recalées en proportion des totaux IRIS connus. Cela permet de corriger les éventuelles sur- ou sous-estimations introduites par le modèle.
+
+Par exemple, si un IRIS possède 100 cadres (CSP7), et que la somme des volumes prédits pour cette CSP dans les carreaux associés ne donne que 95, chaque valeur est ajustée en proportion pour que la somme finale corresponde bien à 100.
+
+Cette double opération (pondération géométrique puis ajustement proportionnel) permet une transition fluide entre les échelles IRIS et carreau, en respectant à la fois la précision du modèle et la structure spatiale réelle des territoires.
+
+Cela ouvre la voie à une cartographie prédictive fine du tissu socio-économique, potentiellement à l’échelle nationale, avec un niveau de détail adapté à des analyses locales, urbaines ou rurales.
+En effet, le temps manquait, mais nous avons pensé par la suite à améliorer le modèle à l'aide de la base des logements étudiants CROUS, car la classe des sans emplois était parfois mal interprétée par les données fiscales, ainsi que le type d'iris (s'il est majoritairement rural ou urbain).
+Ces données serviront dans un autre modèle prédictif, sur la survie d'un établissement en fonction de sa situation géographique.
+
+\subsubsection{Limites de la base de données}
+
+Au cours de ce projet, la manipulation de données spatiales s’est révélée particulièrement exigeante en termes de ressources. Si les requêtes SQL sur PostgreSQL permettant d'extraire les variables nécessaires au modèle ne prenaient généralement que quelques dizaines de minutes, et que l'entraînement des modèles prédictifs sous \texttt{R} restait réalisable en moins d'une journée, la principale difficulté a concerné l’intégration de la base nationale des bâtiments, qui n’était pas à l’origine disponible sur notre serveur.
+
+Toutes les autres sources de données (les carreaux INSEE, les agrégats socioéconomiques, les découpages géographiques) étaient déjà présentes sur notre environnement PostgreSQL. En revanche, la base des bâtiments, issue d’un téléchargement externe, a dû être ajoutée manuellement. Bien que cette source représentait une plus-value significative pour enrichir nos variables explicatives (notamment sur les volumes bâtis), elle a introduit plusieurs contraintes techniques.
+
+Le fichier d’origine, volumineux (plus de 42 millions de lignes, chacune associée à une géométrie), a d’abord posé des problèmes dès sa décompression, puis lors de sa tentative de chargement sur le serveur, administré par la CCI de Nice pour l’ensemble des CCI de la région PACA. Faute d'espace de stockage suffisant, nous avons dû formuler une demande d’extension, ce qui a engendré un délai administratif.
+
+Pour contourner cette contrainte, nous avons finalement importé la base \texttt{région par région}, ce qui a permis d’éviter la surcharge immédiate. Une fois l’intégralité du territoire reconstituée, nous avons converti les géométries initialement encodées sous forme de texte vers le type \texttt{geometry}. Cette opération a nécessité un traitement long mais indispensable pour permettre les analyses spatiales, car nous voulions un entraînement sur la France entière, pour avoir de meilleurs résultats sur la région PACA.
+
+Enfin, afin d’optimiser les temps d’exécution lors des opérations complexes (comme les intersections géographiques), nous avons créé des \texttt{index spatiaux} sur cette table. Cette dernière étape a permis de stabiliser les performances du serveur et de rendre les traitements prédictifs pleinement exploitables à l’échelle nationale.
+
+
+
+\subsection{Projet détermination de la survie d'un commerce}
+%en cours
+La détermination des lieux d’habitation des catégories socio-professionnelles (CSP) constitue la clé de voûte de plusieurs projets portés par la CCI. Elle ouvre la voie à des analyses socio-économiques territorialisées, plus fines et plus opérationnelles, notamment dans le cadre des études de marché, de l’aménagement commercial ou du ciblage d’actions publiques. Cette première modélisation a donc servi de socle méthodologique pour l’ensemble de mes travaux.
+
+Dans le prolongement de cette démarche, la seconde partie de l’étude porte sur un autre volet clé de l’intelligence territoriale : la prédiction de la l'impact de la géographie et de l'environnement microéconomique sur le taux de survie d'un commerce. Il s’agit ici d’exploiter les données disponibles pour modéliser le risque de fermeture d’un établissement de restauration, en mobilisant des techniques d’apprentissage supervisé. Ce second modèle complète l’approche précédente en passant du portrait statique d’un territoire à une analyse dynamique de la pérennité économique des activités commerciales.
+
+\subsubsection{Données utilisées}
+L’objectif de ce second modèle est de prédire les fermetures de restaurants survenues en 2023, à partir des caractéristiques connues en 2020. Une fois le modèle évalué et jugé suffisamment robuste, il pourra être utilisé pour anticiper les fermetures attendues en 2030, en s'appuyant sur les données les plus récentes disponibles. 
+
+Les données mobilisées proviennent du répertoire SIRENE, en sélectionnant les établissements identifiés par le code NAF \texttt{56.10A}, correspondant aux restaurants dits « traditionnels ». Pour chaque établissement, plusieurs variables explicatives ont été extraites : l’ancienneté de l’entreprise (en mois depuis la création), le nom et le type de voie, ainsi que des indicateurs de pression concurrentielle. Cette concurrence est mesurée par le nombre d’établissements au code NAF similaire situés dans un rayon de 300, 600 et 900 mètres autour de chaque restaurant. 
+
+Afin d’élargir l’analyse au-delà de la seule concurrence directe, ont également été intégrés les restaurants de type « restauration rapide », identifiés par le code NAF \texttt{56.10C}, considérés comme substituables aux restaurants traditionnels. Leur nombre a été calculé pour les mêmes périmètres de distance. L’ensemble de ces variables vise à modéliser l’environnement immédiat de chaque restaurant au moment de l’observation, dans l’optique de détecter les facteurs associés à la fermeture d’un établissement.
+
+Dans la continuité de cette logique spatiale, des variables issues de la Base permanente des équipements (BPE) ont également été croisées avec les données d’implantation. Pour chaque restaurant, ont ainsi été comptabilisés les équipements de proximité situés à moins de 300 mètres : services publics, établissements scolaires, commerces alimentaires, structures de santé, gares, équipements culturels, sportifs et touristiques. Ces éléments visent à capturer l’attractivité et le potentiel de passage autour de chaque point, dans le but de mieux caractériser les conditions d’environnement susceptibles d’influencer la survie ou la fermeture d’un établissement.
+
+Pour calculer le nombre de restaurants et d’équipements autour de chaque établissement, nous avons adopté une approche basée sur des zones de proximité concentriques. À l’aide de la fonction \texttt{st\_Buffer} de PostGIS, un périmètre de 900 mètres a été construit autour de chaque restaurant de la région PACA, servant de zone d’interrogation. Puis, grâce à la fonction \texttt{st\_Distance}, nous avons mesuré la distance exacte entre chaque point central et les établissements voisins présents dans ce périmètre, afin de les répartir dans trois zones distinctes : un cercle de 0 à 300 mètres, un second de 300 à 600 mètres, et un dernier de 600 à 900 mètres, formant ainsi deux couronnes (ou "donuts") autour du cercle initial.
+La requête permet de comptabiliser, pour chaque restaurant de la base, le nombre de concurrents directs (code NAF \texttt{56.10A}) et d'établissements substituables (code NAF \texttt{56.10C}) situés dans ces trois zones de distance. On distingue ainsi les concurrents proches (moins de 300 m), les concurrents intermédiaires (entre 300 et 600 m), et les concurrents plus éloignés (entre 600 et 900 m), pour chaque type d'activité. Cette granularité permet d’intégrer un indicateur de pression concurrentielle localisée dans le modèle de prédiction.
+Pour chaque champ de la BPE, nous avons réalisé le même protocole.
+
+
+\subsubsection*{Buffers}
+
+Un buffer est un polygone généré autour d’un point, formant une zone circulaire de proximité. 
+
+Dans notre cas, il s’agit de créer des périmètres autour de chaque commerce à l’aide de la fonction \texttt{ST\_Buffer(point, distance)}. Cette opération nécessite au préalable de convertir les géométries du système de coordonnées EPSG:4326 (où les distances sont exprimées en degrés) vers EPSG:2154, dans lequel les unités sont en mètres, ce qui est indispensable pour travailler avec des distances réalistes en milieu urbain.
+
+En urbanisme commercial, la notion de \emph{zone de chalandise} désigne l’aire géographique d’où provient la clientèle d’un établissement. Dans notre étude, nous avons défini trois cercles concentriques : 
+\begin{itemize}
+  \item de 0 à 300 mètres : il s’agit de la zone de proximité immédiate, correspondant à un accès très rapide à pied ;
+  \item de 300 à 600 mètres : zone de chalandise étendue, où le client est prêt à marcher davantage pour accéder à l’établissement ;
+  \item de 600 à 900 mètres : zone périphérique, traduisant un effort volontaire de déplacement, mais encore raisonnable en contexte urbain dense.
+\end{itemize}
+
+Au-delà de 900 mètres, nous considérons que la distance est trop grande pour être significative dans une logique de consommation de proximité, en particulier pour des établissements de restauration, du moins dans le cadre contrait de ce POC. Dans l'idéal un modèle dual devrait être mis en place car les zones de consommation du midi, essentiellement par des travailleurs de proximité, et du soir, ou la zone de chalandise peut être plus importante.
+
+Ces buffers ont été utilisés pour quantifier, autour de chaque commerce :
+\begin{itemize}
+  \item le nombre d’équipements présents dans la base permanente des équipements (BPE) ;
+  \item la présence de transports en commun (train, bus, et uniquement pour la ville de Marseille,  métro et tramway) ;
+  \item la répartition des catégories socio-professionnelles (CSP) issues du modèle Gabian précédemment entraîné par machine learning.
+\end{itemize}
+
+Cette modélisation spatiale vise à mieux caractériser l’environnement immédiat du commerce et à identifier les facteurs de contexte pouvant influencer sa performance ou sa pérennité.
+
+\subsubsection*{Intersections des rues et routes de France}
+Nous avons voulu déterminer l'impact de la distance avec le croisement de rues le plus proche. Les intersections sont répertoriées dans une base de data.gouv, Intersections des rues et routes de France. N'ayant jamais eu besoin de ces informations, nous n'avions ces données sur le serveur et avons dû les intégrer. 
+
+Mais en réalisant une requête afin de calculer la distance entre chaque restaurant et l'intersection la plus proche se situant dans la même rue, la requête ne renvoyait pas autant de résultats qu'imaginé. L'utilisation de QGIS a permis de résoudre le problème. Cela ne venait pas de la requête mais de la qualité de la base. Certaines intersections n'étaient pas bien géolocalisées, et beaucoup étaient inexistantes.
+
+Il n'était pas envisageable de conserver cette variable si elle n'était pas fiable ou partiellement incomplète. Mais nous avons mis au point une autre démarche afin de tout de même obtenir cette information. A partir d'Open Street Map, et de la carte des routes de France que nous avions déjà sur le serveur.
+
+L’approche consiste à reconstituer les croisements à partir des géométries linéaires représentant les routes.
+Techniquement, cette méthode repose sur une fonction de PostGIS appelée \texttt{ST\_DumpPoints}, qui permet d'extraire l'ensemble des sommets d'une géométrie de type ligne. En appliquant cette fonction à toutes les routes de la région étudiée, nous avons obtenu un nuage de points correspondant à chaque sommet (début, fin ou inflexion) des segments routiers.
+
+À partir de ce jeu de points, nous avons ensuite repéré ceux qui étaient partagés par plusieurs lignes, en d’autres termes, les points apparaissant plusieurs fois. Ce sont ces coordonnées communes à plusieurs géométries linéaires que nous avons considérées comme des intersections effectives.
+
+Le résultat est une nouvelle base d’intersections construite de manière géométrique, directement dérivée du fond routier utilisé dans nos analyses. Elle présente une bien meilleure couverture et fiabilité que la source initiale, tout en étant cohérente avec nos autres couches cartographiques. Grâce à cette reconstruction, il a été possible d’intégrer un indicateur de proximité à un croisement dans les analyses, sur une base plus robuste. En visualisant sur QGIS, les points étaient bien placés, et nous en avions beaucoup plus.
+
+Dans les données OpenStreetMap, le type de voie est indiqué par le champ \texttt{fclass}, qui attribue à chaque segment une catégorie spécifique : voie piétonne, autoroute, sentier non revêtu, etc. Ce champ distingue 28 classes différentes.
+
+Après une analyse visuelle sous QGIS, nous avons procédé à une sélection des types de voies compatibles avec l’activité commerciale. Certaines catégories ont ainsi été exclues, notamment les autoroutes (\texttt{motorway}), les chemins équestres (\texttt{bridleway}), les bretelles d’autoroute, ainsi que les sentiers de randonnée. Ces types de voies, non pertinents dans le contexte d’accessibilité ou de visibilité commerciale, pouvaient fausser les analyses spatiales.
+
+Leur exclusion a permis d’alléger significativement les traitements, notamment les requêtes géospatiales, dont la volumétrie était déjà conséquente.
+
+
+Une fois les intersections correctement identifiées, la seconde difficulté résidait dans le calcul pertinent de la distance entre un établissement et l’intersection la plus proche. Il ne s’agissait pas simplement de déterminer la distance minimale à n’importe quel croisement, mais bien de s’assurer que cette intersection soit située dans la même rue que celle du commerce.
+
+Pour cela, il a été nécessaire de comparer les noms de voies présents dans la table SIRENE avec ceux de la nouvelle vue matérialisée construite à partir d’OpenStreetMap. Afin de fiabiliser cette correspondance, j’ai appliqué une logique de normalisation inspirée du projet SICCI, déjà utilisée pour harmoniser les enseignes.
+
+J'ai écrit le script d'une fonction SQL, \texttt{fct\_nom\_normalisation}, qui transforme les noms de rues en chaînes de caractères homogènes : passage en majuscules, suppression des accents et des caractères diacritiques, élimination des variations typographiques. Cette étape permet d’aligner les dénominations issues de sources différentes, et d’assurer que la comparaison repose sur des formats standardisés.
+Grâce à cette procédure, il est désormais possible de calculer, pour chaque commerce, la distance à l’intersection la plus proche située dans la même rue, avec un degré de confiance satisfaisant.
+
+\subsubsection{Modèles de machine Learning}
+Une requête globale permet de rassembler l'ensemble des champs en s'appuyant sur le numéro SIRET des établissements. Pour la phase de prédiction, comme cela avait été réalisé dans le cadre du projet GABIAN pour l’estimation des catégories socio-professionnelles, la connexion au serveur a été effectuée à l’aide du package \textbf{RPostgres}.
+
+Le jeu de données utilisé comprend moins de 11\,000 lignes. Il s'agit d'un échantillon de taille modeste, ce qui s'explique par plusieurs contraintes : des limitations de stockage sur le serveur, ainsi que la disponibilité partielle des données issues de GABIAN, MAGE et des réseaux de transport, qui ne couvrent que la région étudiée. Bien que le déploiement de MAGE au niveau national soit souhaité par les équipes de data science, il n’a pas encore pu être mis en œuvre, en raison d’un manque de ressources humaines et de temps.
+
+Dans un premier temps, un modèle de type \textit{Random Forest} a été appliqué. Les performances obtenues sont limitées, avec un taux de réussite de 60{,}68\,\%. L'utilisation du modèle \textit{XGBoost} permet d'améliorer significativement ce résultat, atteignant un taux de réussite de 60\,\%, ce qui apparaît satisfaisant au regard de la taille de l’échantillon.
+
+Afin d’améliorer les performances du modèle XGBoost prédictif de la fermeture des restaurants à horizon 2025, plusieurs ajustements ont été réalisés. D’abord, une pondération des classes (scale\_pos\_weight) a été introduite pour corriger le déséquilibre marqué entre établissements restés ouverts et ceux ayant fermé. Ensuite, un seuil de classification optimal a été déterminé par maximisation du F1-score sur le jeu de test, en lieu et place du seuil par défaut (0.5). Cette approche a significativement augmenté le rappel (93\,5\%) et le F1-score (0,487), au prix d’une baisse de l’accuracy (35,5\%) et de l’AUC (0,518). Ces résultats reflètent un meilleur compromis pour la détection des fermetures, objectif principal de l’analyse, malgré une perte de précision globale. Le modèle s’avère ainsi plus adapté à une logique de prévention ciblée, en identifiant les établissements potentiellement vulnérables.
+
+Pour rappel l'objectif principal de la mise en place de ce modèle prédictif était de proposer une approche permettant de proposer un positionnement géographique. Dans la cas présent l'amélioration du modèle pourrait passer par la prise en compte de l'historique d'occupation d'une adresse (quels activités étaient présentes avant le restaurant, et les durées respectives.  A plus long termes développer le modèle pour avoir une meilleur estimation de la survie, par exemple pour déterminer la vulnérabilité d'une territoire, nécessiterait d’intégrer des données plus en lien avec chaque entreprise, par exemple sur l'emploi ou plus qualitatif sur les avis Google.
+
+\textbf{(cf. Annexe 9)}
+
+Un passage à Python a ensuite permis de tester la solution \textit{AutoGluon}, une méthode d'apprentissage automatique automatisée. Celle-ci a offert un gain de performance d’environ trois points. Cependant, pour des raisons liées à l’interprétabilité des résultats, le modèle \textit{XGBoost} a été retenu pour la suite de l’analyse.
+
+Une fois le modèle testé sur les établissements de 2020, avec la base des équipements de 2021, il ne restait plus qu'à tester le modèle sur la version la plus récente du SIRET. Nous avons considéré que les transports n'avaient pas changé enter temps, et MAGE était à une date "entre deux", 2022, donc nous ne l'avons pas modifié non plus. Mais nous avons pris la plus récente base des équipements, 2023.
+
+Cela nous permet d’identifier les restaurants considérés à risque par le modèle, c’est-à-dire ceux susceptibles de fermer d’ici 2030. Toutefois, pour que cette information soit réellement exploitable, il convient de la structurer et de la présenter de manière adaptée. À ce stade, elle pourrait par exemple alimenter un fichier de prospection, destiné à informer les commerçants dont l’établissement est jugé vulnérable. L’expérience des experts de la CCI, montre qu'il est compliqué d'approcher une entreprise pour lui dire qu'elle est potentiellement en difficulté. il faut alors passer par des approches plus subtiles, par exemple des mailing intégrant les profiles à risque au sein d'un échantillon plus important.
+
+\subsubsection*{Interprétabilité}
+Le modèle contenant plus de soixante-dix variables, nous souhaitions avoir moins d'opacité sur son interprétatbilité. A l'aide du package \textbf{SHAPforxgboost}, nous avons pu comprendre, au delà de l'importance des variables, le poids de leurs valeurs. 
+
+Les valeurs \textbf{SHAP} (SHapley Additive exPlanations) sont issues de la théorie des jeux coopératifs. 
+Elles permettent de décomposer la prédiction d’un modèle complexe en une somme de contributions attribuées à chaque variable, 
+indiquant dans quelle mesure chaque caractéristique augmente ou diminue la prédiction finale.
+
+\textbf{(cf. Annexe 10)}
+
+D’après notre modèle, la position sur l’axe horizontal du graphique permet d’interpréter la probabilité de survie d’un restaurant : les points situés à gauche de l’axe correspondent majoritairement à des cas de maintien de l’activité, tandis que ceux à droite indiquent une probabilité plus élevée de fermeture. Ainsi, plus une observation est positionnée vers la droite, plus le risque de fermeture est important selon le modèle.
+
+Le graphique montre que la variable correspondant au nombre d’habitants de CSP 5 dans un rayon de 0 à 300 mètres a un impact positif. En effet, les zones violettes (valeurs élevées) apparaissent à gauche de l’axe X, où la probabilité de fermeture est faible, tandis que les zones jaunes (valeurs faibles) sont situées à droite, où le risque de fermeture est plus élevé. Pour rappel, les CSP 5 sont les employés. Nous pourrions donc expliquer l'impact de cette population, par l'hypothèse, par exemple, de l'utilisation de tickets restaurants. En effet, le phénomène semble plutôt opposé pour les CSP 6, ouvriers, qui ont moins souvent accès à cet avantage dans leur type de contrat.
+
+Le nombre de fast food à moins de 300 mètres (sous le nom de "complémentaires" dans le modèle) est moins représenté mais semblerait également avoir un impact positif sur la survie d'un commerce, ce qui pourrait être analysé comme un effet Hotelling.
+
+Résultat plus surprenant, le nombre de services de sante (\textbf{nb\_sante\_600}) a tous ses point violets du côté droit de l'axe X, et pourrait avoir un effet négatif. Généralement, on suppose que la proximité de médecins ou autres est bénéfique aux restaurateurs, il aurait donc été intéressant de décortiquer cela en plusieurs variables pour séparer les professions. Par exemple, les patients de dentistes, cardiologues seraient peut être moins propices à aller au restaurant à la fin de leur consultation.
+
+La longévité en mois semble également être positive sur le taux de survie quand elle croît, mais le graphique (Annexe 10) étant difficile à interpréter pour cette valeur, j'ai approfondi l'analyse de l'impact de cette variable sur la prédiction. (Annexe 11) par une nouvelle visualisation graphique permettant de mieux appréhender l'impact.
+
+\textbf{(cf. Annexe 11)}
+
+Plus le commerce est ancien, plus il prospère, mais à partir d'un certain point,  la probabilité de fermeture réaugmente, ce qui pourrait être lié à l'âge du propriétaire. Le modele prend bien en compte deux elements souvent mis en avant par les experience : l'importance du positionnement à un croissement, et plus en lien avec la théorie économique et le principe de Hotelling (théorie de la localisation) explique que les établissements tendent à se rapprocher géographiquement de leurs concurrents pour capter un maximum de clientèle potentielle et éviter d’en laisser à un autre acteur.
+
+Dans la pratique, cela se traduit par des hôtels ou restaurants qui s’installent dans des zones déjà attractives (quartiers touristiques, zones commerciales, centres-villes) où la concentration d’offres attire plus de clients que l’isolement, même si la concurrence y est plus forte.
+
+\subsubsection*{Résultats}
+
+L’étape suivante consiste à concevoir une interface permettant à un utilisateur de localiser sur une carte l’endroit où il envisage d’implanter un nouveau restaurant. 
+
+Mon tuteur avait travaillé à son arrivée à la CCIAMP sur le projet dit "Buralistes". Cette application sert dans le cadre de subventions accordées aux bureaux tabac par la CCI. Avec un raisonnement similaire, après avoir placé un point qui représente un bureau tabac, l'application informe des données commerciales dans une zone de chalandise variable, et génère des cartes. Dans la continuité de cette approche, j’ai choisi d’utiliser la même technologie : QGIS. Le logiciel SIG permet notamment de créer un point sur la carte d’un simple clic, lequel peut être automatiquement intégré à une table de données existante.
+
+Les fonctionnalités de QGIS permettent de créer un point en cliquant sur la carte. Ce point peut ainsi être immédiatement ajouté à une table déjà existante.
+Un \textbf{TRIGGER} est un déclencheur, un script qui s'exécute quand un évènement survient. Dans notre cas, il s'agit d'appliquer le trigger quand le point est créé, afin de compléter l'âge en mois de l'établissement (on le suppose créé aujourd'hui, il aura 60 mois en 2030), ainsi que toutes les caractéristiques liées à la position du point : CSP, équipements, concurrence, transports, etc.
+
+Une fois ces informations mises à jour, sans être passé par PostgreSQL et en étant resté sur QGIS, il faut lancer le modèle de Machine Learning.
+
+\subsection*{Module Processing de QGIS}
+
+Le module \textit{Processing} de QGIS offre une interface centralisée pour l’exécution de traitements spatiaux. Il permet d’accéder à un ensemble d’algorithmes provenant de bibliothèques telles que GDAL, GRASS, SAGA, ainsi que des scripts personnalisés.
+
+\textbf{Intégration de R : } Le module intègre également un fournisseur d’algorithmes R via le plugin \textit{Processing R Provider}. Celui-ci permet d’écrire et d’exécuter des scripts R en interaction avec des couches géospatiales. Les scripts peuvent utiliser des données vecteur ou raster comme entrées, et produire des résultats directement intégrés dans QGIS.
+
+\textbf{Utilisation en géomatique et data science : } Cette intégration facilite la mise en œuvre de traitements statistiques ou de modèles prédictifs appliqués à des données spatiales. Elle permet d’automatiser des chaînes de traitement combinant des outils SIG et des fonctions analytiques issues de R, dans un même environnement de travail.
+
+\subsection*{Version finale de l'application}
+
+L'application permet de générer une cartographie de viabilité pour l’implantation d’un restaurant (restauration traditionnelle code NAF 56.10A uniquement), à l’échelle locale qui évalue la probabilité de fermeture à horizon 2025-2030, selon les caractéristiques locales d’un périmètre défini par l’utilisateur.
+Le résultat prend la forme d’une grille de points colorés (du vert au rouge), indiquant les zones favorables ou défavorables à une implantation.
+Il ne s’agit pas de tester un point unique, mais bien d’évaluer un ensemble de localisations potentielles dans un périmètre donné.
+
+\subsubsection*{Workflow utilisateur et technique}
+
+Le fonctionnement de l’application s’organise en trois temps. D’abord, l’utilisateur définit dans QGIS le périmètre d’étude en ouvrant le projet \textbf{etape\_1\_et\_3\_perimetre.qgz} et en traçant un polygone correspondant à la zone souhaitée. Un trigger dans PostgreSQL met ensuite à jour la table \textbf{base\_beck.perimetre} en la vidant puis en la remplissant avec cette géométrie, qui devient la base du traitement.
+
+(Cf Annexe 13 : Etapes visualisées avec QGIS)
+
+La deuxième phase correspond à la préparation des données, que l’on peut réaliser soit directement dans PostgreSQL via PgAdmin, soit en R avec le script R relié à la base de données. Concrètement, on commence par supprimer certaines vues matérialisées qu'on recrée, qui intersecte le périmètre avec les routes OSM, et qui génère un maillage de points tous les dix mètres le long des voies. La fonction \textbf{base\_beck.fct\_refresh\_prediction\_secteur()} calcule ensuite l’ensemble des indicateurs utilisés par le modèle pour chaque point. Selon la taille du secteur, cette opération peut durer de quelques dizaines de minutes à plus d’une heure.
+
+Enfin, la dernière étape, réalisée dans R, consiste à appeler le modèle \textbf{XGBoost} pré-entraîné (\textbf{prediction\_survie\_restaurants\_xgboost\_final.R}) pour produire les probabilités de fermeture à l’horizon 2025-2030. Les résultats sont stockés dans la table \textbf{prediction\_resultats\_secteur} et visualisables directement dans QGIS sous forme d’une carte de points colorés du vert au rouge, indiquant les zones les plus favorables ou défavorables à l’implantation d’un restaurant.
+
+\subsubsection{Limites}
+
+En raison de la complexité des requêtes impliquées, du nombre élevé de tables mobilisées et de nouvelles contraintes liées aux capacités du serveur, il n’a pas été possible de mener la procédure à son terme dans les conditions initialement prévues.
+
+Le principal obstacle technique concernait un manque d’espace disque, qui empêchait la création de nouvelles vues matérialisées. Pour contourner cette limitation, j’ai dû basculer vers l’utilisation de tables temporaires. Toutefois, contrairement aux vues, la création d’une table n’implique pas systématiquement la conservation du script associé, ce qui peut nuire à la traçabilité et à la reproductibilité du traitement.
+
+C’est précisément pour cette raison que l’usage des vues, et a fortiori des vues matérialisées pour les requêtes les plus lourdes, est devenu un réflexe standard dans notre environnement.
+
+Pour pallier cette contrainte, j’ai mis en place une solution intermédiaire : une fonction SQL personnalisée qui vérifie l’existence de la table cible, la supprime si nécessaire, puis exécute dynamiquement le script de création. Cette approche permet de conserver un certain degré d’automatisation et de contrôle sur le processus, tout en s’adaptant aux limites techniques du serveur.
+
+D'autre part, récupérer les données, les trier, et calculer de nouveaux champs par requêtes SQL, pour réaliser le dataset final qui servirait à mon modèle a été un processus plus long que le Machine Learning.
+
+Mon tuteur m’a donné la possibilité d’utiliser un second serveur, destiné à alléger le stockage de certaines données trop volumineuses pour le serveur principal. Sa réactivité a permis de surmonter les difficultés liées aux délais de communication avec le service informatique concernant l’ajout de capacité de stockage.
+
+Même si ce projet est, pour l’instant, resté au stade de preuve de concept (POC), j’ai pris soin de rédiger une documentation détaillée afin de faciliter d’éventuelles améliorations ultérieures. Plusieurs pistes pourraient être envisagées, comme la conception de grilles alternatives, l’ajout de nouvelles variables explicatives, ou encore l’entraînement du modèle à l’échelle nationale.
+
+\newpage
+\section{Conclusion}
+%conclusion du stage et conclusion de ce qu'il reste à faire, ce que j'aurais aimé continuer à faire, évolution des applications, ce qu'il me manque pour devenir géomaticienne
+
+%apports de la CCI
+
+Mon expérience de plus d’un an et demi à la CCIAMP a été extrêmement enrichissante, tant sur le plan professionnel que personnel. J’ai eu l’opportunité de développer de solides compétences techniques, notamment en SQL avancé, avec la mise en place de requêtes complexes, de fonctions,  d’optimisation de bases de données et d’automatisations dans un environnement de production réel.
+
+J’ai également renforcé mes compétences en langage R, notamment à travers des projets de scraping de données pour répondre à des besoins d’analyse spécifiques. Cette montée en compétence sur des outils techniques variés m’a permis de mieux comprendre et manipuler des données territoriales à différentes échelles, en lien direct avec les enjeux métiers.
+
+Au-delà des compétences “hardskills”, cette immersion m’a permis de gagner en rigueur, en autonomie et en capacité d’adaptation. J’ai appris à comprendre l’espace géographique, non seulement à travers les données géospatiales, mais aussi dans une dimension plus qualitative et territoriale, en lien avec les réalités de l’urbanisme.
+
+J’ai également progressé dans le travail en équipe, dans la traduction des besoins métiers en solutions data, et dans ma capacité à adapter mes analyses aux enjeux concrets du territoire. Cette expérience m’a fait prendre conscience de la richesse des croisements entre la géographie, la data science, et les dynamiques économiques locales.
+
+
+
+\textbf{Mise en perspective des projets menés}
+
+Les projets sur lesquels j’ai travaillé pendant cette alternance ont, je l’espère, été utiles et pertinents pour la CCIAMP. J’ai d’abord pu participer au renforcement de la base de données territoriale, à travers des actions sur le recensement, la géolocalisation et l'amélioration de leur organisation. Cela a permis une meilleure structuration des données et une meilleure exploitation par les différents services.
+
+J’ai aussi contribué à la création d’outils de valorisation des données, notamment les fiches de synthèse publiées sur le site web de la CCIAMP, qui permettent une diffusion plus claire et plus accessible de l’information vers l’extérieur.
+
+En parallèle, j’ai eu l’opportunité de prendre part à des projets plus spécifiques, comme le scraping de données pour le projet Fonds Monétaire Juste de l’Union européenne, ou encore le travail de recensement et d’analyse sur le centre-ville de Marseille, qui a abouti à un rapport complet. Ces projets m’ont permis de mettre en pratique des compétences en data science et en géomatique, dans des contextes concrets et à fort enjeu territorial.
+
+\textbf{Réponse à la problématique}
+
+L’utilisation de la géographie dans la data science, notamment dans le domaine de l’urbanisme, prend tout son sens en chambre de commerce et d’industrie.
+
+Les chambres consulaires, comme la CCIAMP, rassemblent une diversité de métiers et de services avec des missions parfois très différentes. Malgré cette hétérogénéité, une collaboration interservices existe bel et bien, favorisée par des projets transversaux où les données territoriales sont centrales.
+
+Dans ce cadre, la géomatique agit comme un langage commun, facilitant l’interprétation et la communication des résultats entre experts métiers. Elle offre une représentation spatiale des données, bien souvent plus parlante que des tableaux ou graphiques classiques, et permet ainsi une meilleure compréhension des dynamiques urbaines et économiques.
+
+En somme, la géographie n’est pas simplement un outil de visualisation, mais un véritable vecteur d’intelligence collective territoriale, indispensable à la prise de décision éclairée dans une chambre consulaire.
+
+
+
+%pistes d'amélioration ou de prolongement
+
+%ouverture sur les enjeux futurs
+
+
+\newpage
+\section{Lexique}
+
+\subsection{Abréviations propres à la CCI}
+
+\begin{itemize}
+    \item \textbf{CCI} : Chambre de Commerce et de l’Industrie
+    \item \textbf{CCIAMP} : Chambre de Commerce et d’Industrie Aix-Marseille-Provence
+    \item \textbf{CMAR} : Chambre des Métiers et de l’Artisanat
+    \item \textbf{DADT} : Direction Appui au Développement des Territoires
+    \item \textbf{EAT} : Études et Aménagement du Territoire
+    \item \textbf{ESD} : Études et Stratégie de Développement
+    \item \textbf{MAMP} : Métropole Aix-Marseille Provence
+\end{itemize}
+
+\vspace{1em}
+
+
+
+\subsection{Abréviations liées à la Data}
+
+\begin{itemize}
+    \item \textbf{BDD} : Base de Données
+    \item \textbf{ELT} : Extract, Load, Transform
+    \item \textbf{ETL} : Extraction, Transformation, Chargement
+    \item \textbf{GiST} : Generalized Search Tree, type d’index spatial pour les données géographiques.
+    \item \textbf{ODBC} : Open Database Connectivity, permet la connexion entre Excel et la base de données.
+    \item \textbf{PDI} : Pentaho Data Integration
+    \item \textbf{SGBD} : Système de Gestion de Base de Données
+    \item \textbf{SQL} : Structured Query Language
+\end{itemize}
+
+\subsection{Abréviations liées aux SIG}
+
+\begin{itemize}
+    \item \textbf{BAN} : Base Adresse Nationale, base de données ouverte et libre référençant toutes les adresses
+    \item \textbf{Géodésie} : science de la forme et de la dimension de la Terre et de son champ de pesanteur.
+    \item \textbf{IGN} (Institut national de l'information géographique et forestière) : organisme public français chargé de la production, de la maintenance et de la diffusion de données géographiques, cartographiques et forestières sur le territoire national.
+    \item \textbf{PostGIS} : extension spatiale de PostgreSQL permettant le stockage et la manipulation de données géographiques.
+    \item \textbf{QGIS} :'Quantum GIS' logiciel SIG libre
+    \item \textbf{SIG} : Système d’Information Géographique
+    
+\end{itemize}
+
+\subsection{Abréviations liées à l'urbanisme}
+
+\begin{itemize}
+    \item \textbf{BPE} :  Base Permanente des Équipements, utilisée pour caractériser un territoire.
+    \item \textbf{Carreau} :  découpage géographique de 200 m × 200 m créé par l’INSEE.
+    \item \textbf{Périmètre} : Espace défini selon des critères géographiques, administratifs ou fonctionnels, utilisé comme unité d’analyse dans les études d’urbanisme.
+    \begin{itemize}
+        \item \textbf{DAACL} : Délégation d’Arrondissement pour l’Aménagement et la Coordination Locale; périmètre de gestion utilisé dans certains projets locauxpouvant être considéré comme politique.
+        \item \textbf{SDUC} : Secteur de Développement Urbain Concerté; périmètre opérationnel mobilisé dans le cadre de projets d’aménagement urbain.
+            \item \textbf{EDV (Espace de Développement de la Ville)} :  périmètre défini autour des centres-villes, conçu pour cibler les zones urbaines à revitaliser ou renforcer. Contrairement au périmètre \textbf{SDUC}, qui peut inclure des polarités commerciales périphériques (zones d’activité, centres commerciaux, etc.), l’EDV se concentre exclusivement sur les centralités urbaines denses. Ces centres sont classés selon une typologie issue d’analyses INSEE, parmi les catégories suivantes :
+            \begin{itemize}
+                \item \textbf{1.} Petits centres à vocation résidentielle dominante
+                \item \textbf{2.} Petits centres à vocation résidentielle avec commerces/services de proximité
+                \item \textbf{3.} Centres aux fonctions diversifiées et attractives pour la proximité
+                \item \textbf{4.} Centres plurifonctionnels qui rayonnent à l’échelle de leur bassin
+                \item \textbf{5.} Centres-villes d’envergure et de rayonnement supra-métropolitain
+                \end{itemize}
+    \end{itemize}
+    \item \textbf{IRIS} : Îlots Regroupés pour l’Information Statistique, unité de base des statistiques de l’INSEE (2000 habitants environ).
+
+    
+\end{itemize}
+
+\vspace{1em}
+
+\newpage
+\section{Annexes}
+
+\textbf{Annexe 1}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{postgis_types.png}
+    \caption{Les différents types d'objets Postgis}
+\end{figure}
+
+\textbf{Annexe 2 : Représentation de la donnée sur QGIS}
+
+Dans le logiciel QGIS, les données spatiales sont organisées sous forme de couches superposées, chacune représentant un type d'information géographique. Cette représentation suit un ordre logique : les points (comme les emplacements de clients ou de capteurs) sont placés au-dessus, suivis des lignes (réseaux routiers, cours d’eau), puis des polygones (zones bâties, parcelles, quartiers), et enfin en fond, une carte de base ou un fond d’imagerie (tel qu’un fond OpenStreetMap ou une photo satellite). Cette hiérarchisation permet une lecture claire et structurée de l’espace, chaque couche étant indépendante mais géographiquement alignée avec les autres. Grâce à cette structure, QGIS offre une visualisation riche et modulaire de la réalité géographique.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{couches_qgis.jpg}
+    \caption{Représentation de la donnée sur QGIS}
+\end{figure}
+
+\textbf{Annexe 3 : Application de recensement de la CCIAMP}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{appli_recensement.jpg}
+    \caption{Interface utilisateur de l'application recensement lors de la selection d'un local}
+\end{figure}
+
+\textbf{Annexe 4 : Illustration de scénarios futur du Centre Bourse, faites par intelligence artificielle}
+
+J'ai réalisé avec de l'IA générative ces trois images à destination de l'étude sur le centre ville de Marseille.
+
+Parmi les projets évoqués lors des réunions croisées menées par la CCI, le possible déménagement de la cité judiciaire a suscité de nombreux débats. Le tribunal actuel étant devenu trop exigu, une partie du personnel est déjà reléguée dans une annexe. La construction d’une nouvelle cité judiciaire a été proposée, mais la question de son implantation reste ouverte. Une option envisagée serait de l’installer dans le nouveau quartier Euroméditerranée ; cela impliquerait cependant la construction d’une tour — une forme peu courante pour ce type d’infrastructure — et entraînerait un déplacement significatif de l’activité juridique hors du centre-ville. Ce déménagement aurait notamment pour conséquence un exode des cabinets d’avocats, avec un impact potentiel sur la consommation locale. Une autre hypothèse consisterait à transférer la cité judiciaire au sein du Centre Bourse, dont l’avenir est incertain depuis l’annonce du départ des Galeries Lafayette à l’automne prochain. À ce jour, aucune décision n’a été arrêtée : le projet reste suspendu à des arbitrages politiques.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{centre_bourse_cite_judiciaire.jpg}
+    \caption{Scénario Cité Judiciaire}
+\end{figure}
+
+Deux autres scénarios : l'extension du musée déjà existantainsi que le scénario catastrophe de paupérisation du centre ville. Ce n'est malheureusement pas si éloigné de la réalité, avec en moins d'un an l'ouverture de magasin discounts (Lidl), du plus grand magasin de la marque Normal de France ainsi que la fermeture du magasin le plus grand du centre commercial, les Galeries Lafayette cet automne.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{centre_bourse_musee.png}
+        \caption{Scénario musée}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{centre_bourse_pire_scenario.png}
+        \caption{Scénario vide commercial}
+    \end{minipage}
+\end{figure}
+
+\newpage
+\textbf{Annexe 5 : Processus d'obtention des CSP au carreau}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{process_gabian.jpg}
+    \caption{L'intégralité des tables et vues matérialisées impliquées dans le processus de détermination des CSP}
+\end{figure}
+
+\textbf{Annexe 6 : Carte des CSP à Aix en Provence}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{13001_part_csp5_dans_total.png}
+    \caption{Représentation de la CSP 5 "Employés" à Aix en Provence à l'aide du modèle de prédiction GABIAN CCIAMP réalisée sur QGIS}
+\end{figure}
+
+\newpage
+\textbf{Annexe 7 : Carte des Prédictions XGBoost}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{xgboost.png}
+    \caption{Représentation des prédictions XGBoost CCIAMP réalisée sur QGIS}
+\end{figure}
+    Cette carte représente les quelques 20 786 restaurants de notre modèle. Les carrés verts sont les restaurants qui ont été correctement estimés par le modèle, qu'ils soient ouverts ou fermés (A pour actif, F pour fermé sur l'étiquette du point). Les carrés rouges sont les erreurs du modèle.
+
+\newpage
+\textbf{Annexe 8 : Carte des Restaurants mal prédits par le modèle XGBoost}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{mal prédits xgboost.png}
+    \caption{Représentation des mauvaises prédictions XGBoost CCIAMP réalisée sur QGIS}
+\end{figure}
+    Cette carte représente les restaurants qui ont été incorrectement prédits par notre modèle. Les triangles verts sont les restaurants actifs que le modèle avait prédit comme fermés. Les roses, considérés comme trop fragiles et fermés sont pourtant restés ouverts.
+
+    On peut constater dans les étiquettes l'ancienneté du commerce. Selon la zone géographique, elle varie à une existence relativement courte ou longue. Il aurait été intéressant d'avoir l'âge du gérant du restaurant, afin d'améliorer les prédictions, car cela peut être totalement indépendant de l'ancienneté du restaurant.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{aix_mal_ prédits_xgboost.png}
+    \caption{Même représentation sur le centre ville d'Aix en Provence, réalisée sur QGIS}
+\end{figure}
+
+\textbf{Annexe 9 : Importance des variables dans le modèle prédictif}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{importance_var.jpg}
+    \caption{Importance des variables dans le modèle prédictif}
+\end{figure}
+Le modèle prend fortement en compte la longévité du commerce. Nous pouvons supposer qu'il aurait été intéressant d'ajouter au modèle l'âge du restaurateur, si nous l'avions eu. La distance avec l'intersection la plus proche joue aussi un rôle important, cela peut s'expliquer par une meilleure visibilité, plus d'affluence, ou encore une meilleure accessibilité si cela s'apparie avec des transports en commun. Mais le rang plutôt élevé de l'importance du nombre de CSP1 dans un rayon de 600m s'expliquerait plutôt par la sous représentation de cette variable. 
+
+\textbf{Annexe 10 : Analyse des SHAP values dans le modèle prédictif}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.1\textwidth]{shap_impact.jpg}
+    \caption{D’après notre modèle, la position sur l’axe horizontal du graphique permet d’interpréter la probabilité de survie d’un restaurant : les points situés à gauche de l’axe correspondent majoritairement à des cas de maintien de l’activité, tandis que ceux à droite indiquent une probabilité plus élevée de fermeture. Ainsi, plus une observation est positionnée vers la droite, plus le risque de fermeture est important selon le modèle.
+    Au plus la variable est en haut du graphique, au plus elle est représentée dans le modèle. En effet, les trams n'étant présents en PACA que dans la ville de Marseille (au même titre que le métro), la variable est peu représentée dans le modèle.}
+\end{figure}
+
+\newpage
+\textbf{Annexe 11 : Analyse des SHAP values de la longévité en mois}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{shap_longevite.jpg}
+    \caption{Importance des variables dans le modèle prédictif}
+\end{figure}
+
+\textbf{Annexe 12 : Analyse des SHAP values du nombre de Fast food entre 300 et 600 mètres autour d'un restaurant}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{shap_complementaires.jpg}
+    \caption{Importance de la variable nombre de fast foods dans le modèle}
+\end{figure}
+Nous avons nommé les fast food "complémentaires" par rapport au sens écoomique, considérant que les autres restaurants étaient des biens substituables, et que les fast food, n'ayant pas nécessairement le même public, étaient complémentaires. Quand il y a peu de fastfood, leur présence augmente légèrement la probabilité de fermeture : on voit des valeurs SHAP positives.
+
+
+\textbf{Annexe 13 : Etapes avant la prédiction visualisées avec QGIS}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{etapes_qgis.jpg}
+    \caption{Sur la première capture d'écran, nous pouvons voir le périmètre dessiné par l'utilisateur, ici, il s'agit d'un périmètre élargi du centre ville d'Avignon. Les deux images suivantes représentent les résultats des deux vues matérialisées. La première résulte du croisement de la couche OSM des routes avec ledit périmètre. La jointure \textbf{st\_intersects()} fait que seules les routes coïncidant avec le périmètre sont sélectionnées, mais cela ne "coupe" pas la route quand elle sort du périmètre. La dernière place des points de manière régulière le long des routes.}
+\end{figure}
+
+\newpage
+\textbf{Annexe 14 : Prédiction des fermetures de restaurants, Modèle XGBoost, Opéra}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{survie_resto_opera.png}
+    \caption{Représentation des prédictions XGBoost CCIAMP réalisée sur QGIS}
+\end{figure}
+Cette carte représente des points répartis uniformément tous les 10 mètres dans le quartier de l'Opéra, l'un des secteurs de l'étude sur le centre ville de Marseille. 
+
+Elle permet de faire ressortir certains phénomènes, notamment le rôle clé des croisements, mis en évidence par l’importance de certaines variables.
+Un exemple marquant est celui de la place aux Huiles : bien qu’il s’agisse d’un espace où la concurrence entre commerces est forte, le modèle attribue une évaluation positive à l’ensemble des points de cette zone.
+
+Cela fait écho à une logique économique bien connue : deux commerces créent de la concurrence, mais au-delà, on assiste souvent à une spécialisation de l’espace — comme c’est le cas dans les rues dédiées à un type de commerce, par exemple la rue de la Chaussure.
+
+Si l'on peut imaginer le quartier de l'Opéra comme dynamique, les enquêtes de terrain réalisée par le service pour l'étude de revitalisation du centre ville de Marseille ont abouti à la conclusion qu'à l'exception des boutiques haut/très haut de gamme, convoitées par les touristes, le reste des commerces est en difficulté.
+
+\newpage
+\textbf{Annexe 15 : Prédiction des fermetures de restaurants, Modèle XGBoost, Digne-les-Bains (04)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{survie_resto_digne.png}
+    \caption{Représentation des prédictions XGBoost CCIAMP réalisée sur QGIS}
+\end{figure}
+
+Dans la ville de Digne-les-Bains, dans les Alpes de Haute Provence, le modèle valorise le centre ville, mais la zone industrielle (Sud-Ouest) n'est pas recommandée. La partie Nord de la ville, dont les CSP sont plus défavorisées, n'est pas non plus propice. 
+
+\newpage
+\textbf{Annexe 16 : Carte des périmètres centre ville de Septèmes}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{perimetres_cv.png}
+    \caption{Représentation des périmètres délimitant le centre ville réalisée sur QGIS}
+\end{figure}
+
+\textbf{Annexe 17 : Indicateurs économiques localisés Modèle d’Analyse Géolocalisé de l’Economie MAGE}
+
+\subsection*{Objectifs}
+Le modèle MAGE poursuit plusieurs objectifs :
+\begin{itemize}
+    \item Développer une base de données permettant l’identification, la localisation et la mesure de l’activité économique à une échelle infra-communale.
+    \item Fournir des indicateurs économiques pertinents en lien avec les périmètres étudiés.
+    \item Servir de base à des modèles économiques et économétriques.
+\end{itemize}
+
+\noindent
+\textbf{Pour résumer :}  
+La base MAGE résulte d’un travail mené sur la localisation des emplois ainsi que sur l’estimation du chiffre d’affaires et de la valeur ajoutée.  
+Ce modèle repose sur un ensemble de sources variées et un processus d’estimation informatisé, complété par une vérification réalisée par les agents du réseau des CCI de PACA sur les établissements les plus « critiques » en termes de poids économique (grands employeurs, localisation stratégique, etc.).
+
+\subsection*{Méthodologie – approche générale}
+
+\subsubsection*{1) Structure de référence – Répertoire SIRENE}
+La base repose sur l’exploitation du répertoire SIRENE au 1er janvier de l’année du millésime considéré (par exemple, les données de l’année 2023 publiées en 2024 sont rattachées au millésime 2024).  
+Ce référentiel constitue l’ossature du dispositif, en permettant l’identification de l’ensemble des établissements et la qualification de leur statut (actif/inactif), sur la base des critères de l’INSEE.
+
+\subsubsection*{2) Consolidation multi-sources}
+La base intègre et croise un ensemble de données issues de différentes sources administratives, consulaires et statistiques, parmi lesquelles :
+\begin{itemize}
+    \item Réseau des Chambres de Commerce et d’Industrie (CCI) de Provence-Alpes-Côte d’Azur : fichiers consulaires, enquêtes de conjoncture, études sectorielles, etc.
+    \item Chambres de métiers et de l’artisanat (CMAR)
+    \item Registre national des entreprises (RNE)
+    \item Greffes des tribunaux de commerce
+    \item ACOSS / URSSAF
+    \item Fichiers relatifs aux établissements publics (santé, éducation, collectivités locales)
+    \item Données de l’INSEE
+    \item \dots
+\end{itemize}
+
+\subsubsection*{3) Géolocalisation des établissements}
+Une géolocalisation est réalisée à partir de plusieurs sources croisées, notamment :
+\begin{itemize}
+    \item Données géocodées du réseau des CCI de PACA
+    \item Fichiers administratifs
+    \item Répertoire SIRENE géocodé et géocodage automatique
+\end{itemize}
+
+\subsubsection*{4) Traitement algorithmique et validation à dire d’expert}
+Un dispositif mixte d’estimation et de calage est mis en œuvre, combinant :
+\begin{itemize}
+    \item Des algorithmes d’imputation et d’ajustement statistique (ex. : descente de gradient, modèles supervisés et non supervisés de type machine learning) pour estimer les valeurs manquantes ou incohérentes.
+    \item Une revue à dire d’expert et des corrections manuelles ciblées, notamment sur les établissements dits « critiques » (grands employeurs, zones stratégiques, etc.).
+\end{itemize}
+
+
+\newpage
+\section{Sources}
+
+\begin{itemize}
+    \item \textbf{GEOCONFLUENCES} :  https://geoconfluences.ens-lyon.fr/glossaire/geographie
+    \item \textbf{CNRS} :  Cours de M. Robert Laurini
+    \item \textbf{QGIS Documentation} : https://docs.qgis.org/
+    \item \textbf{Colorbrewer } : https://colorbrewer2.org/ est  un outil qui permet aux cartographes de choisir les couleurs en fonction des objets
+\end{itemize}
+
+\end{document}
